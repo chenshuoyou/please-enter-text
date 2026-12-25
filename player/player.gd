@@ -513,6 +513,11 @@ func give_guard_shield(label: String) -> void:
 	FX.spawn_popup(global_position + Vector3(0.0, 2.25, 0.0), label, false, Palette.WEAPON_EVOLVED_GOLD)
 
 
+## 手边有没有能上的车（手机的上车按钮用）
+func near_car() -> bool:
+	return _vehicle_ctrl != null and _vehicle_ctrl.has_prompt()
+
+
 func get_dash_styles() -> DashStyles:
 	return _dash_styles
 
@@ -1773,14 +1778,8 @@ func _physics_process(delta: float) -> void:
 		if external_control:
 			move_dir = Vector3(external_move_dir.x, 0.0, external_move_dir.z)
 		else:
-			if Keys.down("up"):
-				move_dir.z -= 1.0
-			if Keys.down("down"):
-				move_dir.z += 1.0
-			if Keys.down("left"):
-				move_dir.x -= 1.0
-			if Keys.down("right"):
-				move_dir.x += 1.0
+			var wd: Vector2 = Keys.walk_dir()
+			move_dir = Vector3(wd.x, 0.0, wd.y)
 	if move_dir.length_squared() > 1.0:
 		move_dir = move_dir.normalized()
 	if move_dir.length_squared() > 0.01:
@@ -3487,6 +3486,8 @@ func _update_aim_direction() -> void:
 	var target_pos: Vector3 = global_position + _aim_dir
 	if external_control:
 		target_pos = external_aim_pos
+	elif Keys.touch and is_instance_valid(Keys.pad): # 手机：自动瞄最近的敌人
+		target_pos = Keys.pad.call("aim_point", self)
 	else:
 		var cam: Camera3D = get_viewport().get_camera_3d()
 		if cam != null:

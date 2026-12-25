@@ -1190,6 +1190,11 @@ func _setup_ui_and_signals() -> void:
 	if not whimsical_spawned.is_connected(_on_whimsical_spawned_hero_line):
 		whimsical_spawned.connect(_on_whimsical_spawned_hero_line)
 
+	if Keys.touch:
+		var pad := preload("res://ui/touch_pad.gd").new()
+		pad.set("player", player)
+		add_child(pad)
+
 	_result_screen = ResultScreenScript.new()
 	_result_screen.name = "ResultScreen"
 	add_child(_result_screen)

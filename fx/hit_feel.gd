@@ -131,6 +131,13 @@ static func warm_up(at: Vector3) -> void:
 	FX.spawn_sparks(at + Vector3.UP * 0.3, Vector3.RIGHT, 1)
 	FX.spawn_p5_slam(at, 0.02)
 	FX.spawn_debris_mark(at, Vector2(0.02, 0.02))
+	for k: int in Debris3D.Kind.values(): # 每种碎块第一次出现也要现编译，先各撒一个米粒大的
+		if k != Debris3D.Kind.CUSTOM_MESH:
+			FX.spawn_debris(at + Vector3.UP * 0.1, k, Vector3.ONE * 0.012, Color("#8a5a34"), Vector3.ZERO, Vector3.ZERO)
+	FX.spawn_glass_glints(at, Vector3.RIGHT, 1)
+	FX.spawn_smoke(at + Vector3.DOWN, 1)
+	FX.spawn_fluff(at + Vector3.DOWN, Vector3.RIGHT, 1)
+	FX.spawn_card_shard(at + Vector3.DOWN * 3.0, 0, Vector3.ZERO).queue_free()
 	burst(at + Vector3.UP * 0.3, Vector3.RIGHT, LIGHT, false, 0.004)
 	var sp := Sprite3D.new()
 	sp.texture = VFX3D.get_p5_texture("slam")

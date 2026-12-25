@@ -207,6 +207,21 @@ static func build_choice_option(skill_id: String, slots_full: bool = false) -> D
 	}
 
 
+static var _warm: Array = [] # 预热好的东西拿在手里，免得用完就被清掉
+
+
+## 进图时把招式要用的脚本、现算的贴图先备好，模型丢给后台线程读。整局只做一次，不然第一次放招会卡一下（手机上更明显）
+static func warm() -> void:
+	if not _warm.is_empty():
+		return
+	for p: String in SCRIPT_PATHS.values():
+		_warm.append(load(p))
+	_warm.append_array([SkillSlam.get_ground_crack_texture(), SkillDunk.get_hoop_crater_texture(), SkillFadeaway.get_basketball_texture()])
+	for f: String in ResourceLoader.list_directory("res://fx/hero"):
+		if f.get_extension() in ["glb", "png"]:
+			ResourceLoader.load_threaded_request("res://fx/hero/" + f)
+
+
 static func create_skill_instance(skill_id: String) -> SkillBase:
 	if not SCRIPT_PATHS.has(skill_id):
 		return null

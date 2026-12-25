@@ -31,6 +31,9 @@ func _ready() -> void:
 	add_to_group(&"debris")
 
 
+static var _keep: Dictionary = {} # 每种碎块的材质留一份常驻：最后一块消失后着色器会跟着释放，下次又要重新编译（玻璃一次近 20 毫秒）
+
+
 func setup(
 	kind: int,
 	p_size: Vector3,
@@ -80,7 +83,7 @@ func setup(
 			mesh_inst.mesh = box
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = p_color
-			mat.albedo_texture = ProcTextures.get_wood_texture(p_color, Palette.WOOD_DARK)
+			mat.albedo_texture = ProcTextures.get_wood_texture(p_color, Palette.WOOD_DARK, true)
 			mat.roughness = 0.78
 			ProcTextures.apply_outline(mat, true)
 			mesh_inst.material_override = mat
@@ -220,6 +223,8 @@ func setup(
 			col.shape = box_shape
 
 	add_child(mesh_inst)
+	if not _keep.has(kind) and mesh_inst.material_override != null:
+		_keep[kind] = mesh_inst.material_override
 	add_child(col)
 
 	linear_velocity = p_vel

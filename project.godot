@@ -11,7 +11,8 @@ config_version=5
 [application]
 
 config/name="请输入文本"
-config/version="0.5.0"
+config/version="0.6.0"
+config/icon="res://config/android/icon_192.png"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/砸屋 M0-3D"
 run/main_scene="res://title/title.tscn"
@@ -41,6 +42,7 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [importer_defaults]
 
@@ -71,7 +73,10 @@ hero_at={
 [rendering]
 
 renderer/rendering_method="forward_plus"
-renderer/rendering_method.mobile="forward_plus"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
 
 [navigation]
 

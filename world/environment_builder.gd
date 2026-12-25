@@ -36,7 +36,7 @@ static func build_base_environment(
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = float(_get_tuning_val(parent, &"ENV_TONEMAP_EXPOSURE", 1.05))
 
-	env.ssao_enabled = true
+	env.ssao_enabled = not GameSettings.phone
 	env.ssao_radius = float(_get_tuning_val(parent, &"ENV_SSAO_RADIUS", 0.85))
 	env.ssao_intensity = float(_get_tuning_val(parent, &"ENV_SSAO_INTENSITY", 1.6))
 	env.ssao_power = 1.5
@@ -73,7 +73,7 @@ static func build_base_environment(
 	sun.light_energy = float(_get_tuning_val(parent, &"SUN_LIGHT_ENERGY", 1.35))
 	sun.shadow_enabled = true
 	sun.shadow_blur = float(_get_tuning_val(parent, &"SUN_SHADOW_BLUR", 2.0))
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if GameSettings.phone else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS # 手机上阴影只画一层，省一半绘制
 	sun.directional_shadow_max_distance = sun_shadow_max_dist
 	parent.add_child(sun)
 	sun.look_at_from_position(Vector3(-3.2, 5.2, -9.2), Vector3(0.4, 0.0, 0.8), Vector3.UP)

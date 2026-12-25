@@ -26,6 +26,45 @@ const NAMES: Dictionary = {
 
 static var _now: Dictionary = {} # 只记改过的
 
+# 手机触屏（ui/touch_pad.gd 往这里写，电脑上永远是空的）
+static var touch: bool = OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--touch")
+static var held: Dictionary = {} # 按钮编号 -> 正按着
+static var stick: Vector2 = Vector2.ZERO # 摇杆，长度 0～1，上是负 y
+static var drag: Vector2 = Vector2.ZERO # 手动瞄准的方向，没拖就是零
+static var pad: Node = null
+const TOUCH_NAMES: Dictionary = {"attack": "砸", "dash": "冲", "throw": "扔弹", "drop": "放雷", "skill1": "一", "skill2": "二", "car": "点", "box": "箱"}
+
+
+static func let_go() -> void:
+	held.clear()
+	stick = Vector2.ZERO
+	drag = Vector2.ZERO
+
+
+## 系统返回键、暂停钮：都当成按了一下 Esc
+static func press_esc() -> void:
+	for on: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ESCAPE
+		e.physical_keycode = KEY_ESCAPE
+		e.pressed = on
+		Input.parse_input_event(e)
+
+
+## 走路方向：手机给摇杆，电脑给四个键拼出来的
+static func walk_dir() -> Vector2:
+	if touch and stick != Vector2.ZERO:
+		return stick
+	return Vector2(float(down("right")) - float(down("left")), float(down("down")) - float(down("up")))
+
+
+## 开车：摇杆指哪儿车头就往哪儿拐。返回 x 转向（+1 左）、y 油门
+static func drive_dir(fwd: Vector3) -> Vector2:
+	if stick == Vector2.ZERO:
+		return Vector2.ZERO
+	var a: float = fwd.signed_angle_to(Vector3(stick.x, 0.0, stick.y), Vector3.UP)
+	return Vector2(clampf(a * 1.8, -1.0, 1.0), stick.length() if absf(a) < 1.9 else 0.55)
+
 
 static func _default(id: String) -> int:
 	for d: Dictionary in LIST:
@@ -40,6 +79,8 @@ static func code(id: String) -> int:
 
 static func down(id: String) -> bool:
 	var c: int = code(id)
+	if touch and (c < 0 or held.has(id)): # 手指点屏幕会被系统当成左键，不能算攻击
+		return held.has(id)
 	return Input.is_mouse_button_pressed((-c) as MouseButton) if c < 0 else Input.is_physical_key_pressed(c as Key)
 
 
@@ -93,6 +134,8 @@ static func label(c: int) -> String:
 
 
 static func text(id: String) -> String:
+	if touch and TOUCH_NAMES.has(id):
+		return TOUCH_NAMES[id]
 	return label(code(id))
 
 

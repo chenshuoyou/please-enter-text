@@ -109,7 +109,7 @@ render_mode unshaded, fog_disabled, shadows_disabled, depth_test_disabled, depth
 		}
 	} else if (style == 24) {
 		// 电子显微镜：边缘亮、中间暗，伪彩，表面全是细小的颗粒
-		vec3 vn = normalize(texture(normal_tex, uv).xyz * 2.0 - 1.0);
+		vec3 vn = normalize(vnorm);
 		float nv = clamp(dot(vn, -normalize(v.xyz)), 0.0, 1.0);
 		float rim = pow(1.0 - nv, 1.5);
 		float bump = fbm(p2 * 3.2) * 0.6 + noise(p2 * 13.0) * 0.4;

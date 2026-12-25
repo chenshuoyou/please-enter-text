@@ -13,6 +13,7 @@ var _still: CanvasLayer # 碎片后面露出来的那张空白线稿（下一镜
 
 
 func _ready() -> void:
+	get_window().content_scale_size = Vector2i(1280, 720) # 录 1080p 时照 720 排版放大
 	Title.stay = true
 	_t = load("res://title/title.tscn").instantiate()
 	add_child(_t)

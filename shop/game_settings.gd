@@ -14,6 +14,8 @@ static var master_volume: float = 1.0
 static var music_volume: float = 1.0
 static var sfx_volume: float = 1.0
 static var fullscreen: bool = false
+static var phone: bool = OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--phone") # 手机画质档：三维画面缩小了画，界面照样清楚
+static var sharp: bool = false # 手机上的「画面清晰」开关，默认流畅优先
 static var fresh_sfx: bool = true # 音效用原版还是新版
 
 
@@ -41,6 +43,7 @@ static func load_settings(path_override: String = "") -> bool:
 	sfx_volume = clampf(float(cfg.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
 	fullscreen = bool(cfg.get_value("video", "fullscreen", false))
 	fresh_sfx = bool(cfg.get_value("audio", "sfx_new", true))
+	sharp = bool(cfg.get_value("video", "sharp", false))
 	Keys.fetch(cfg)
 	loaded = true
 	return true
@@ -53,6 +56,8 @@ static func save_settings(path_override: String = "") -> bool:
 	cfg.set_value("audio", "music_volume", music_volume)
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.set_value("video", "fullscreen", fullscreen)
+	if phone:
+		cfg.set_value("video", "sharp", sharp)
 	cfg.set_value("audio", "sfx_new", fresh_sfx) # 旧键 fresh_sfx 是默认关时自动存的，不认了
 	Keys.store(cfg)
 	return cfg.save(path) == OK
@@ -84,6 +89,12 @@ static func set_fullscreen(enabled: bool, persist: bool = true) -> void:
 	apply_video()
 	if persist:
 		save_settings()
+
+
+static func set_sharp(enabled: bool) -> void:
+	sharp = enabled
+	apply_video()
+	save_settings()
 
 
 static func set_fresh_sfx(on: bool, tree: SceneTree = null, persist: bool = true) -> void:
@@ -151,6 +162,13 @@ static func apply_audio(tree: SceneTree = null) -> void:
 static func apply_video() -> void:
 	# 无界面模式不调用窗口全屏 API，仅保留配置值
 	if DisplayServer.get_name() == "headless":
+		return
+	if phone:
+		var root: Window = (Engine.get_main_loop() as SceneTree).root
+		root.scaling_3d_scale = clampf((900.0 if sharp else 680.0) / maxf(float(root.size.y), 1.0), 0.5, 1.0) # 三维画面固定画 680 线（清晰档 900 线）
+		root.msaa_3d = Viewport.MSAA_DISABLED
+		Engine.max_fps = 60
+		Engine.max_physics_steps_per_frame = 4 # 手机一时跟不上就慢一点，别越卡越算、越算越卡
 		return
 	# 换地图也会走到这里：玩家自己点了最大化的窗口别缩回去，只有从全屏退出来才变回窗口
 	var full: bool = DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]

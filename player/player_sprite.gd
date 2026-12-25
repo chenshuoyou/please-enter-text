@@ -404,7 +404,7 @@ static func use_rig() -> bool:
 	if BossTry.active:
 		return BossTry.hero
 	if _use_rig < 0:
-		_use_rig = 1 if OS.get_cmdline_user_args().has("--hero3d") else 0
+		_use_rig = 1 if OS.has_feature("android") or OS.get_cmdline_user_args().has("--hero3d") else 0
 	return _use_rig == 1
 
 
@@ -425,7 +425,7 @@ func _build_rig() -> void:
 		_rig.line.set_shader_parameter("use_width", 0.0)
 		_rig.line.set_shader_parameter("px", 1.8)
 		_rig.line.set_shader_parameter("push", 0.16) # 只留外轮廓，头发缝里的碎线藏到后面
-		if get_viewport().msaa_3d < Viewport.MSAA_4X:
+		if get_viewport().msaa_3d < Viewport.MSAA_4X and not GameSettings.phone:
 			get_viewport().msaa_3d = Viewport.MSAA_4X # 模型边缘没有贴图的软边，开抗锯齿
 		_rig_k = _RIG_SCALE * 1.34
 		_rig.body.set_shader_parameter("gain", 1.6)

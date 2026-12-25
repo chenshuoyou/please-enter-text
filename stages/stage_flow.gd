@@ -83,6 +83,7 @@ func setup(world: Node3D, player: Player, cam: Camera3D, env_nodes: Dictionary, 
 	_ui.bind_bounty(_bounty)
 	_fate_due = StageRun.index == 0 and not continuing
 	HitFeel.warm_up(player.global_position)
+	SkillDefs.warm()
 	_enter(Phase.INTRO)
 	if StageRun.world == "blank":
 		_style.set_ink(player.global_position, 6.0)

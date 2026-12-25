@@ -246,6 +246,10 @@ func _update_enter_prompt() -> void:
 		_prompt_car.set_enter_prompt_visible(true)
 
 
+func has_prompt() -> bool:
+	return is_instance_valid(_prompt_car)
+
+
 func _clear_prompt() -> void:
 	if is_instance_valid(_prompt_car):
 		_prompt_car.set_enter_prompt_visible(false)
@@ -258,6 +262,8 @@ func _read_drive_inputs() -> Vector2:
 		return Vector2.ZERO
 	if external_drive_active:
 		return Vector2(clampf(external_steer, -1.0, 1.0), clampf(external_throttle, -1.0, 1.0))
+	if Keys.touch and Keys.stick != Vector2.ZERO:
+		return Keys.drive_dir(get_forward_dir())
 	var throttle: float = 0.0
 	if Keys.down("up"):
 		throttle += 1.0

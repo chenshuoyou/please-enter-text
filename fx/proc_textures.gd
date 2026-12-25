@@ -195,14 +195,15 @@ static func get_outdoor_ground_texture() -> ImageTexture:
 	return tex
 
 
-static func get_wood_texture(base_color: Color = Color.TRANSPARENT, dark_color: Color = Color.TRANSPARENT) -> ImageTexture:
+static func get_wood_texture(base_color: Color = Color.TRANSPARENT, dark_color: Color = Color.TRANSPARENT, chip: bool = false) -> ImageTexture:
 	var c_base: Color = _PAL.WOOD if base_color.a <= 0.0 else base_color
 	var c_dark: Color = _PAL.WOOD_DARK if dark_color.a <= 0.0 else dark_color
-	var key: String = "wood_%s_%s" % [c_base.to_html(false), c_dark.to_html(false)]
+	var key: String = "wood%s_%s_%s" % ["_chip" if chip else "", c_base.to_html(false), c_dark.to_html(false)]
 	if _cache.has(key):
 		return _cache[key] as ImageTexture
-	var w: int = 128
-	var h: int = 128
+	var w: int = 48 if chip else 128 # 碎木片很小，画小一点：现算一张从 4.5 毫秒降到半毫秒多
+	var h: int = w
+	var k: float = 128.0 / w
 	var img: Image = Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
 	var noise := FastNoiseLite.new()
 	noise.seed = 202
@@ -211,8 +212,8 @@ static func get_wood_texture(base_color: Color = Color.TRANSPARENT, dark_color: 
 
 	for y: int in range(h):
 		for x: int in range(w):
-			var n: float = noise.get_noise_2d(float(x) * 0.45, float(y) * 3.2)
-			var ring: float = sin((float(y) * 0.32 + n * 4.5)) * 0.5 + 0.5
+			var n: float = noise.get_noise_2d(float(x) * k * 0.45, float(y) * k * 3.2)
+			var ring: float = sin((float(y) * k * 0.32 + n * 4.5)) * 0.5 + 0.5
 			var t: float = clampf(ring * 0.38 + (n * 0.5 + 0.5) * 0.22, 0.0, 0.65)
 			var col: Color = c_base.lerp(c_dark, t)
 			img.set_pixel(x, y, col)

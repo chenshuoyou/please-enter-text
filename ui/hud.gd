@@ -1909,7 +1909,7 @@ func _refresh_skill_slots() -> void:
 		var sid: String = list[i] if i < list.size() else ""
 		_skill_slots[i].set_skill_data(keys[i], sid, font)
 		if StageRun.active: # 没学招式的格子不占地方
-			_skill_slots[i].visible = sid != ""
+			_skill_slots[i].visible = sid != "" and not Keys.touch # 手机上招式就在按钮上
 
 
 func _update_skill_slots_runtime(dt: float) -> void:

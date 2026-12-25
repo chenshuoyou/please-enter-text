@@ -51,6 +51,9 @@ func setup(p_arcana_id: int, initial_vel: Vector3) -> void:
 	angular_velocity = Vector3(randf_range(-5.0, 5.0), randf_range(-7.0, 7.0), randf_range(-5.0, 5.0))
 
 
+static var _keep: Array[Material] = [] # 三种材质各留一份常驻：最后一张碎卡被捡走后着色器会跟着释放，下一张掉出来又要重新编译，每次都卡一下
+
+
 func _build_visual() -> void:
 	_built = true
 	var col: Color = ArcanaDefs.get_arcana_color(arcana_id)
@@ -111,6 +114,8 @@ func _build_visual() -> void:
 	_ring_mat.emission_energy_multiplier = 1.6
 	glow_plane.material_override = _ring_mat
 	_visual_root.add_child(glow_plane)
+	if _keep.is_empty():
+		_keep = [_card_mat, gold_mat, _ring_mat]
 
 	var col_shape := CollisionShape3D.new()
 	var sph := SphereShape3D.new()

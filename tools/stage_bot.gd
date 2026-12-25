@@ -36,6 +36,8 @@ var _pf: float = 0.0
 var _pt: float = 0.0
 var _last_us: int = 0
 var _frames: Array[float] = []
+var _gpu: Array[float] = [] # 显卡每帧花的毫秒
+var _cpu: Array[float] = [] # 处理器准备画面花的毫秒
 var _pd: float = 0.0
 var _pp: float = 0.0
 var _eyes: Array = [] # --eye=秒:x:z:距离,… 到点把镜头架到那里看全景，并藏起界面
@@ -102,7 +104,9 @@ func setup(flow: StageFlow, w: Node3D, p: Player) -> void:
 		elif a.begins_with("--dash="): _style = a.trim_prefix("--dash=")
 		elif a.begins_with("--crowd="): _crowd = int(a.trim_prefix("--crowd="))
 		elif a.begins_with("--heli="): _heli_at = float(a.trim_prefix("--heli=")) # 这一秒叫来直升机，四秒后打下来
-		elif a.begins_with("--bot-quit="): _quit_at = float(a.trim_prefix("--bot-quit="))
+		elif a.begins_with("--bot-quit="):
+			_quit_at = float(a.trim_prefix("--bot-quit="))
+			preload("res://tools/cost_probe.gd").put(self)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--hitlag="):
 			_idle = true
@@ -173,7 +177,9 @@ func _film() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	if _film_on:
-		_hide_ui()
+		get_window().content_scale_size = Vector2i(1280, 720) # 录 1080p 时界面照 720 排，整体放大
+		if not OS.get_cmdline_user_args().has("--film-ui"): # 带原版界面的实机镜头
+			_hide_ui()
 		if not OS.get_cmdline_user_args().has("--show=new") and RunState.build.item_choice_requested.get_connections().size() > 0 and _flow != null:
 			for c: Dictionary in RunState.build.item_choice_requested.get_connections():
 				RunState.build.item_choice_requested.disconnect(c["callable"])
@@ -203,6 +209,12 @@ func _process(delta: float) -> void:
 			_pt += fr
 			_frames.append(fr)
 		_last_us = now_us
+		if _quit_at > 0.0:
+			var vr: RID = get_tree().root.get_viewport_rid()
+			RenderingServer.viewport_set_measure_render_time(vr, true)
+			_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vr))
+			_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vr) + RenderingServer.get_frame_setup_time_cpu())
+			Engine.max_fps = 0 # 测的是能跑多快，不封顶
 		_pd += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		_pp += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 	while not _at.is_empty() and _t >= _at[0]:
@@ -223,6 +235,12 @@ func _process(delta: float) -> void:
 		if _frames.size() > 200:
 			print("[帧] 中位 %.1f 毫秒，最慢 1%% %.1f 毫秒，超过 50 毫秒的 %d 帧 / 共 %d" % [_frames[_frames.size() / 2] * 1000.0, _frames[int(_frames.size() * 0.99)] * 1000.0, _frames.filter(func(f: float) -> bool: return f > 0.05).size(), _frames.size()])
 		print("[perf] 平均帧率 %.1f 绘制 %.0f 三角面 %.0f 物体 %.0f" % [_pf / maxf(_pt, 0.01), _pd / maxf(_pf, 1.0), _pp / maxf(_pf, 1.0), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+		print("[内存] 显存 %.0f MB（贴图 %.0f）内存 %.0f MB | 每帧脚本 %.1f 毫秒 物理 %.1f 毫秒" % [Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
+		preload("res://tools/cost_probe.gd").report()
+		_gpu.sort()
+		_cpu.sort()
+		if _gpu.size() > 200:
+			print("[显卡] 中位 %.1f 毫秒，最慢 5%% %.1f | [画面准备] 中位 %.1f 毫秒，最慢 5%% %.1f" % [_gpu[_gpu.size() / 2], _gpu[int(_gpu.size() * 0.95)], _cpu[_cpu.size() / 2], _cpu[int(_cpu.size() * 0.95)]])
 		_print_build()
 		print("[stage-bot] 到点退出 phase=%d score=%.0f/%.0f" % [_flow.phase, _flow.score, _flow.quota])
 		for bn: Node in get_tree().get_nodes_in_group(&"maodie_boss"):

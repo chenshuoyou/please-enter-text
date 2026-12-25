@@ -326,6 +326,7 @@ func _build_ui() -> void:
 	var keys := KeyHints.new()
 	keys.custom_minimum_size = Vector2(0.0, 40.0)
 	keys.pin()
+	keys.visible = not Keys.touch
 	main_v.add_child(keys)
 
 	_pages = [status_page, _shop_view, settings_page]
@@ -496,7 +497,7 @@ func _build_status_page(font: Font) -> Control:
 	hover_box.add_child(hv)
 
 	_status_hover_title = Label.new()
-	_status_hover_title.text = "将鼠标移至上方任意牌面查看说明"
+	_status_hover_title.text = "点一下上面的牌看说明" if Keys.touch else "将鼠标移至上方任意牌面查看说明"
 	_status_hover_title.add_theme_font_override(&"font", font)
 	_status_hover_title.add_theme_font_size_override(&"font_size", 17)
 	_status_hover_title.add_theme_color_override(&"font_color", Palette.WEAPON_EVOLVED_GOLD)
@@ -574,7 +575,7 @@ func _build_settings_page(font: Font) -> Control:
 	var fs_h := HBoxContainer.new()
 	vb.add_child(fs_h)
 	var fs_lbl := Label.new()
-	fs_lbl.text = "全屏显示"
+	fs_lbl.text = "画面清晰（卡就关掉）" if GameSettings.phone else "全屏显示"
 	fs_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fs_lbl.add_theme_font_override(&"font", font)
 	fs_lbl.add_theme_font_size_override(&"font_size", 19)
@@ -592,7 +593,10 @@ func _build_settings_page(font: Font) -> Control:
 		_fullscreen_btn.text = "开启" if pressed else "关闭"
 		if _syncing_settings_ui:
 			return
-		GameSettings.set_fullscreen(pressed, true)
+		if GameSettings.phone:
+			GameSettings.set_sharp(pressed)
+		else:
+			GameSettings.set_fullscreen(pressed, true)
 	)
 	fs_h.add_child(_fullscreen_btn)
 
@@ -622,6 +626,7 @@ func _build_settings_page(font: Font) -> Control:
 	var key_h := HBoxContainer.new()
 	key_h.add_theme_constant_override(&"separation", 12)
 	vb.add_child(key_h)
+	key_h.visible = not Keys.touch # 手机没有键盘
 	var key_lbl := Label.new()
 	key_lbl.text = "按键"
 	key_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -928,8 +933,9 @@ func refresh_settings_page() -> void:
 		_sfx_slider.value = GameSettings.sfx_volume
 		_sfx_val_lbl.text = "%d%%" % int(roundf(GameSettings.sfx_volume * 100.0))
 	if _fullscreen_btn != null:
-		_fullscreen_btn.button_pressed = GameSettings.fullscreen
-		_fullscreen_btn.text = "开启" if GameSettings.fullscreen else "关闭"
+		var fs_on: bool = GameSettings.sharp if GameSettings.phone else GameSettings.fullscreen
+		_fullscreen_btn.button_pressed = fs_on
+		_fullscreen_btn.text = "开启" if fs_on else "关闭"
 	if _fresh_btn != null:
 		_fresh_btn.button_pressed = GameSettings.fresh_sfx
 		_fresh_btn.text = "新版" if GameSettings.fresh_sfx else "原版"

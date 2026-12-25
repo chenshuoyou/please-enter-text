@@ -316,6 +316,12 @@ func _draw_boss_bar(vp: Vector2) -> void:
 	var left_safe: float = BAR_LEFT
 	var bar_w: float = clampf(vp.x - left_safe - 148.0, 240.0, BAR_W)
 	var bar_y: float = vp.y - (96.0 if StageRun.active else 148.0) # 720p 下 y = 572..596，标题在 534..570
+	if Keys.touch: # 手机右下角是按钮：屏幕够宽就缩短一点，不够宽搬到上面正中
+		if vp.x >= 1500.0:
+			bar_w = minf(bar_w, vp.x - left_safe - 462.0)
+		else:
+			left_safe = maxf((vp.x - bar_w) * 0.5, 446.0) # 左边是损失牌
+			bar_y = 66.0 # 压在 Boss 说话那一行上面
 	var bar_rect := Rect2(left_safe, bar_y, bar_w, BAR_H)
 
 	var shake_off := Vector2.ZERO

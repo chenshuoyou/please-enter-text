@@ -642,7 +642,9 @@ func spawn_debris(
 	if not is_instance_valid(_debris_layer) or _debris_script == null:
 		return null
 	# 全场碎块上限 250 块，超了优先删除最老的
-	while _debris_list.size() >= (110 if StageRun.active else Tuning.DEBRIS_MAX_COUNT):
+	if GameSettings.phone and custom_mesh == null and _debris_list.size() > 24 and randf() < 0.55:
+		return null # 手机上碎块多了就少撒一半，一下子撒一百多块会卡
+	while _debris_list.size() >= ((60 if GameSettings.phone else 110) if StageRun.active else Tuning.DEBRIS_MAX_COUNT):
 		var oldest: Variant = _debris_list.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()

@@ -83,6 +83,8 @@ static func back(tree: SceneTree) -> void:
 
 
 func _ready() -> void:
+	if Keys.touch:
+		get_tree().quit_on_go_back = false
 	if should_pass():
 		_passing = true
 		visible = false
@@ -113,8 +115,17 @@ func _ready() -> void:
 	Music.play_world("title")
 	_msaa = get_viewport().msaa_3d
 	get_viewport().msaa_2d = Viewport.MSAA_4X # 斜边多，封面单独开抗锯齿
-	get_viewport().msaa_3d = Viewport.MSAA_4X
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if GameSettings.phone else Viewport.MSAA_4X
 	ResourceLoader.load_threaded_request(MAIN)
+
+
+## 手机返回键：开着设置或小窗就关掉它，都没开才退出
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _set_on or _panel != null or _comic != null:
+			Keys.press_esc()
+		elif not _busy and not _passing:
+			get_tree().quit()
 
 
 func _exit_tree() -> void:
@@ -310,7 +321,7 @@ func _value(i: int) -> float:
 		1: return GameSettings.music_volume
 		2: return GameSettings.sfx_volume
 		5: return 1.0 if GameSettings.fresh_sfx else 0.0
-	return 1.0 if GameSettings.fullscreen else 0.0
+	return 1.0 if (GameSettings.sharp if GameSettings.phone else GameSettings.fullscreen) else 0.0
 
 
 func _set_value(i: int, v: float, done: bool) -> void:
@@ -319,7 +330,11 @@ func _set_value(i: int, v: float, done: bool) -> void:
 		0: GameSettings.set_master_volume(v, get_tree(), done)
 		1: GameSettings.set_music_volume(v, get_tree(), done)
 		2: GameSettings.set_sfx_volume(v, get_tree(), done)
-		3: GameSettings.set_fullscreen(v > 0.5)
+		3:
+			if GameSettings.phone:
+				GameSettings.set_sharp(v > 0.5)
+			else:
+				GameSettings.set_fullscreen(v > 0.5)
 		5: GameSettings.set_fresh_sfx(v > 0.5, get_tree())
 	if done and i != 1:
 		SFX.play("item_select", -4.0)
@@ -338,7 +353,7 @@ func _paint_settings(vp: Vector2) -> void:
 		var row := _row_rect(i)
 		if i == _row:
 			P5Theme.draw_box(_ui, row, P5Theme.RED_DARK, 10.0, P5Theme.BLACK, 0.0, Color(0, 0, 0, 0))
-		_ui.draw_string(f, row.position + Vector2(20.0, 32.0), ROWS[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P5Theme.CREAM)
+		_ui.draw_string(f, row.position + Vector2(20.0, 32.0), ("清晰" if i == 3 and GameSettings.phone else ROWS[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P5Theme.CREAM)
 		var v: float = _value(i)
 		if i < 3:
 			var b := _bar_rect(i)
@@ -350,14 +365,14 @@ func _paint_settings(vp: Vector2) -> void:
 		elif i == 4:
 			var kb := Rect2(row.position + Vector2(130.0, 5.0), Vector2(264.0, 36.0))
 			P5Theme.draw_box(_ui, kb, P5Theme.CREAM if i == _row else Color(0.2, 0.17, 0.18), 8.0, P5Theme.BLACK, 3.0, Color(0, 0, 0, 0))
-			_ui.draw_string(f, kb.position + Vector2(0.0, 25.0), "看每个键干什么、换键", HORIZONTAL_ALIGNMENT_CENTER, kb.size.x, 19, P5Theme.INK if i == _row else P5Theme.CREAM)
+			_ui.draw_string(f, kb.position + Vector2(0.0, 25.0), "左手走路，右手打架" if Keys.touch else "看每个键干什么、换键", HORIZONTAL_ALIGNMENT_CENTER, kb.size.x, 19, P5Theme.INK if i == _row else P5Theme.CREAM)
 		else:
 			for j: int in range(2):
 				var on: bool = (v > 0.5) == (j == 0)
 				var br := Rect2(row.position + Vector2(130.0 + j * 92.0, 5.0), Vector2(80.0, 36.0))
 				P5Theme.draw_box(_ui, br, P5Theme.CREAM if on else Color(0.2, 0.17, 0.18), 8.0, P5Theme.BLACK, 3.0, Color(0, 0, 0, 0))
 				_ui.draw_string(f, br.position + Vector2(0.0, 26.0), ["开", "关", "新版", "原版"][j + (2 if i == 5 else 0)], HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 22, P5Theme.INK if on else Color(0.62, 0.58, 0.56))
-	_ui.draw_string(f, r.position + Vector2(0.0, r.size.y - 22.0), "点外面或按 Esc 关闭", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 17, Color(0.72, 0.67, 0.63))
+	_ui.draw_string(f, r.position + Vector2(0.0, r.size.y - 22.0), "点外面关闭" if Keys.touch else "点外面或按 Esc 关闭", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 17, Color(0.72, 0.67, 0.63))
 	_ui.draw_set_transform(Vector2.ZERO)
 
 
@@ -404,9 +419,10 @@ func _settings_mouse(e: InputEvent) -> void:
 				continue
 			if i == 4:
 				_drag = -1
-				_open_panel(KeysPanel.new())
+				if not Keys.touch: # 手机没有键可换
+					_open_panel(KeysPanel.new())
 			elif i == 3:
-				_set_value(3, 0.0 if GameSettings.fullscreen else 1.0, true)
+				_set_value(3, 1.0 - _value(3), true)
 			elif i == 5:
 				_set_value(5, 0.0 if GameSettings.fresh_sfx else 1.0, true)
 			elif _bar_rect(i).grow(16.0).has_point(e.position):

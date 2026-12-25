@@ -65,7 +65,7 @@ func setup(flow: StageFlow) -> void:
 ## 拆迁指标画在通缉条下面那条黑底上（ConceptHud）
 ## 新手才有：第一幅画开头那排键帽
 func show_key_hints() -> void:
-	if not KeyHints.known():
+	if not KeyHints.known() and not Keys.touch:
 		_hints.begin()
 
 
@@ -132,7 +132,7 @@ func caption(text: String, sec: float = 2.0) -> void:
 		_caption.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_caption_text.text = "“%s”" % text
 	_caption.reset_size()
-	_caption.position = Vector2(660.0, _root.size.y - 158.0 - _caption.size.y)
+	_caption.position = Vector2(minf(660.0, _root.size.x - 452.0 - _caption.size.x) if Keys.touch else 660.0, _root.size.y - 158.0 - _caption.size.y)
 	_caption.pivot_offset = Vector2(0.0, _caption.size.y)
 	_caption.rotation = -0.018
 	_caption.visible = true
