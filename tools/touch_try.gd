@@ -109,6 +109,7 @@ func _go() -> void:
 		_tap(0, Vector2(330, 430), false)
 	# 可能正好升级了：用手指挑一张
 	if get_tree().paused:
+		await _wait(1.8) # 牌还在发的时候点不中
 		_shot("9_选牌")
 		await _press(vp * 0.5 + Vector2(-10, 60))
 		await _wait(2.5)

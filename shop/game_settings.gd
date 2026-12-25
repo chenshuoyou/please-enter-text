@@ -36,6 +36,7 @@ static func load_settings(path_override: String = "") -> bool:
 		fullscreen = false
 		fresh_sfx = true
 		Keys.reset()
+		TouchLayout.reset()
 		loaded = true
 		return false
 	master_volume = clampf(float(cfg.get_value("audio", "master_volume", 1.0)), 0.0, 1.0)
@@ -45,6 +46,7 @@ static func load_settings(path_override: String = "") -> bool:
 	fresh_sfx = bool(cfg.get_value("audio", "sfx_new", true))
 	sharp = bool(cfg.get_value("video", "sharp", false))
 	Keys.fetch(cfg)
+	TouchLayout.fetch(cfg)
 	loaded = true
 	return true
 
@@ -60,6 +62,7 @@ static func save_settings(path_override: String = "") -> bool:
 		cfg.set_value("video", "sharp", sharp)
 	cfg.set_value("audio", "sfx_new", fresh_sfx) # 旧键 fresh_sfx 是默认关时自动存的，不认了
 	Keys.store(cfg)
+	TouchLayout.store(cfg)
 	return cfg.save(path) == OK
 
 

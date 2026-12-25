@@ -18,4 +18,8 @@ func _ready() -> void:
 	add_child(t)
 	print("[icon_try] ", GameIcon.key(), " 贴纸 ", t._chips.size())
 	await get_tree().create_timer(hold).timeout
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--save="): # 存一张完整的窗口画面（录像会把长屏两边切掉）
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--save="))
 	get_tree().quit()

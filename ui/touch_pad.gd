@@ -1,14 +1,8 @@
 extends CanvasLayer
-## 手机触屏操作：左半边浮动摇杆，右下角一圈按钮。只在手机上（或命令行带 --touch 试用时）出现，电脑版完全不碰。
+## 手机触屏操作：左半边浮动摇杆，右下角一圈按钮（位置和大小能自己摆，见 touch_layout.gd）。只在手机上（或命令行带 --touch 试用时）出现，电脑版完全不碰。
 ## 按钮按下等于对应的键按下，记在 Keys.held 里。瞄准默认自动找最近的敌人，按住攻击键往外拖就改成手动。
 
-const R_STICK := 92.0
 const DEAD := 0.16
-# 编号, 离右边, 离下边, 半径, 字
-const BTNS: Array = [
-	["attack", 138.0, 196.0, 76.0, "砸"], ["dash", 282.0, 92.0, 56.0, "冲"], ["throw", 296.0, 222.0, 48.0, "扔弹"], ["drop", 398.0, 74.0, 42.0, "放雷"],
-	["skill1", 226.0, 336.0, 50.0, ""], ["skill2", 96.0, 350.0, 50.0, ""], ["car", 412.0, 178.0, 46.0, "上车"], ["box", 412.0, 292.0, 42.0, "开箱"],
-]
 const FAR := 9.5 # 自动瞄准找多远的敌人
 const FOES: Array[StringName] = [&"police", &"maodie_boss", &"tanks", &"police_mechs", &"helicopters"]
 const DEAD_ASK: Array[StringName] = [&"is_dead", &"is_defeated", &"is_destroyed"]
@@ -126,16 +120,14 @@ func _vp() -> Vector2:
 	return _face.get_viewport_rect().size
 
 
-func _spot(b: Array) -> Vector2:
-	return _vp() - Vector2(b[1], b[2])
+func _spot(id: String) -> Vector2:
+	return TouchLayout.spot(id, _vp())
 
 
-func _home() -> Vector2:
-	return Vector2(176.0, _vp().y - 306.0)
-
-
-func _pause_spot() -> Vector2:
-	return Vector2(_vp().x - 44.0, 212.0)
+## 这一下算不算要推摇杆：摇杆摆在哪半边，那半边空的地方都行
+func _stick_side(p: Vector2) -> bool:
+	var w: float = _vp().x
+	return p.y > 150.0 and (p.x < w * 0.46 if _spot("stick").x < w * 0.5 else p.x > w * 0.54)
 
 
 func _shown(id: String) -> bool:
@@ -155,10 +147,10 @@ func _skill(i: int) -> String:
 func _hit_button(p: Vector2) -> String:
 	var got: String = ""
 	var best: float = 1.0
-	for b: Array in BTNS:
+	for b: Array in TouchLayout.BTNS:
 		if not _shown(b[0]):
 			continue
-		var k: float = p.distance_to(_spot(b)) / (float(b[3]) + 16.0) # 手指比画的圈大一点
+		var k: float = p.distance_to(_spot(b[0])) / (TouchLayout.radius(b[0]) + 16.0) # 手指比画的圈大一点
 		if k < best:
 			best = k
 			got = b[0]
@@ -179,7 +171,7 @@ func _input(e: InputEvent) -> void:
 
 
 func _touch(i: int, p: Vector2) -> void:
-	if p.distance_to(_pause_spot()) < 44.0:
+	if p.distance_to(_spot("pause")) < TouchLayout.radius("pause") + 16.0:
 		Keys.press_esc()
 		return
 	var id: String = _hit_button(p)
@@ -188,9 +180,10 @@ func _touch(i: int, p: Vector2) -> void:
 		Keys.held[id] = true
 		if OS.has_feature("mobile") and id != "attack":
 			Input.vibrate_handheld(12)
-	elif p.x < _vp().x * 0.46 and p.y > 150.0 and not _fingers.values().has("stick"):
+	elif _stick_side(p) and not _fingers.values().has("stick"):
 		_fingers[i] = "stick"
-		_base = Vector2(maxf(p.x, R_STICK * 0.8), minf(p.y, _vp().y - R_STICK * 0.7))
+		var sr: float = TouchLayout.radius("stick")
+		_base = p.clamp(Vector2(sr * 0.8, 0.0), _vp() - Vector2(sr * 0.8, sr * 0.7))
 		_move(i, p)
 
 
@@ -198,15 +191,16 @@ func _move(i: int, p: Vector2) -> void:
 	var id: String = _fingers.get(i, "")
 	if id == "stick":
 		var v: Vector2 = p - _base
-		if v.length() > R_STICK * 1.25: # 手指滑远了，底座跟着走，反向时不用拖回来
-			_base += v - v.limit_length(R_STICK * 1.25)
+		var sr: float = TouchLayout.radius("stick")
+		if v.length() > sr * 1.25: # 手指滑远了，底座跟着走，反向时不用拖回来
+			_base += v - v.limit_length(sr * 1.25)
 			v = p - _base
-		_knob = v.limit_length(R_STICK)
-		var k: float = _knob.length() / R_STICK
+		_knob = v.limit_length(sr)
+		var k: float = _knob.length() / sr
 		Keys.stick = Vector2.ZERO if k < DEAD else _knob.normalized() * clampf(remap(k, DEAD, 0.72, 0.35, 1.0), 0.35, 1.0)
 	elif id == "attack":
-		var d: Vector2 = p - _spot(BTNS[0])
-		Keys.drag = d.normalized() if d.length() > 58.0 else Vector2.ZERO
+		var d: Vector2 = p - _spot("attack")
+		Keys.drag = d.normalized() if d.length() > 58.0 * TouchLayout.zoom("attack") else Vector2.ZERO
 
 
 func _lift(i: int) -> void:
@@ -225,37 +219,22 @@ func _paint() -> void:
 	var c: Control = _face
 	# 摇杆
 	var moving: bool = _fingers.values().has("stick")
-	var at: Vector2 = _base if moving else _home()
-	c.draw_circle(at, R_STICK, Color(P5Theme.BLACK, 0.30 if moving else 0.20))
-	c.draw_arc(at, R_STICK, 0.0, TAU, 48, Color(P5Theme.CREAM, 0.75 if moving else 0.40), 4.0, true)
-	for q: int in range(4): # 四个方向的小尖角
-		var dv := Vector2.UP.rotated(q * PI * 0.5)
-		var sd := dv.orthogonal() * 9.0
-		c.draw_colored_polygon(PackedVector2Array([at + dv * 82.0, at + dv * 68.0 + sd, at + dv * 68.0 - sd]), Color(P5Theme.CREAM, 0.55))
-	var kn: Vector2 = at + (_knob if moving else Vector2.ZERO)
-	c.draw_circle(kn, 40.0, Color(P5Theme.BLACK, 0.85))
-	c.draw_circle(kn, 34.0, Color(P5Theme.RED, 0.95 if moving else 0.70))
-	for b: Array in BTNS:
+	TouchLayout.draw_stick(c, _base if moving else _spot("stick"), _knob if moving else Vector2.ZERO, TouchLayout.radius("stick"), moving)
+	for b: Array in TouchLayout.BTNS:
 		if _shown(b[0]):
 			_paint_button(b)
-	# 暂停
-	var ps: Vector2 = _pause_spot()
-	c.draw_circle(ps, 28.0, Color(P5Theme.BLACK, 0.72))
-	c.draw_arc(ps, 28.0, 0.0, TAU, 32, Color(P5Theme.CREAM, 0.85), 3.0, true)
-	for sx: float in [-8.0, 3.0]:
-		c.draw_rect(Rect2(ps + Vector2(sx, -10.0), Vector2(5.0, 20.0)), P5Theme.CREAM)
+	TouchLayout.draw_pause(c, _spot("pause"), TouchLayout.radius("pause"))
 
 
 func _paint_button(b: Array) -> void:
 	var c: Control = _face
 	var id: String = b[0]
-	var o: Vector2 = _spot(b)
+	var o: Vector2 = _spot(id)
+	var big: float = TouchLayout.zoom(id)
 	var down: bool = Keys.held.has(id)
-	var r: float = float(b[3]) * (0.92 if down else 1.0)
+	var r: float = TouchLayout.radius(id) * (0.92 if down else 1.0)
 	var main: bool = id == "attack"
-	c.draw_circle(o + Vector2(4.0, 5.0), r, Color(P5Theme.BLACK, 0.35))
-	c.draw_circle(o, r, Color(P5Theme.CREAM, 0.95))
-	c.draw_circle(o, r - 4.0, Color(P5Theme.RED if main or down else P5Theme.BLACK, 0.92))
+	TouchLayout.disc(c, o, r, P5Theme.RED if main or down else P5Theme.BLACK)
 	var cool: float = 0.0 # 还要冷却的比例
 	var left: float = 0.0
 	var pic: Texture2D = null
@@ -288,20 +267,15 @@ func _paint_button(b: Array) -> void:
 				uvs.append(Vector2(0.5, 0.5) + dv * 0.47)
 			c.draw_colored_polygon(ring, Color(1, 1, 1, 0.5 if cool > 0.0 else 1.0), uvs, pic)
 	else:
-		_word(word, o, 46 if main else (34 if word.length() == 1 else 22), P5Theme.WHITE)
+		TouchLayout.word(c, word, o, int((46.0 if main else (34.0 if word.length() == 1 else 22.0)) * big), P5Theme.WHITE)
 	if cool > 0.0:
 		var pts := PackedVector2Array([o])
 		for s: int in range(25):
 			pts.append(o + Vector2.UP.rotated(-TAU * cool * s / 24.0) * (r - 4.0))
 		c.draw_colored_polygon(pts, Color(P5Theme.BLACK, 0.62))
 		if left > 0.05:
-			_word("%.0f" % ceilf(left), o, 30, P5Theme.CREAM)
+			TouchLayout.word(c, "%.0f" % ceilf(left), o, int(30.0 * big), P5Theme.CREAM)
 	if main and Keys.drag != Vector2.ZERO: # 手动瞄准：往外指一个尖
 		var sd: Vector2 = Keys.drag.orthogonal() * 16.0
 		c.draw_colored_polygon(PackedVector2Array([o + Keys.drag * (r + 30.0), o + Keys.drag * (r + 8.0) + sd, o + Keys.drag * (r + 8.0) - sd]), P5Theme.CREAM)
 
-
-func _word(s: String, o: Vector2, fs: int, col: Color) -> void:
-	var f: Font = P5Theme.heavy_font()
-	var w: Vector2 = f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	_face.draw_string(f, o + Vector2(-w.x * 0.5, fs * 0.36), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

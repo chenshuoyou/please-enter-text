@@ -626,7 +626,6 @@ func _build_settings_page(font: Font) -> Control:
 	var key_h := HBoxContainer.new()
 	key_h.add_theme_constant_override(&"separation", 12)
 	vb.add_child(key_h)
-	key_h.visible = not Keys.touch # 手机没有键盘
 	var key_lbl := Label.new()
 	key_lbl.text = "按键"
 	key_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -639,7 +638,7 @@ func _build_settings_page(font: Font) -> Control:
 	key_btn.process_mode = Node.PROCESS_MODE_ALWAYS
 	key_btn.focus_mode = Control.FOCUS_NONE
 	key_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	key_btn.text = "看每个键干什么、换键"
+	key_btn.text = "自己摆位置、调大小" if Keys.touch else "看每个键干什么、换键"
 	key_btn.custom_minimum_size = Vector2(250.0, 38.0)
 	key_btn.add_theme_font_override(&"font", font)
 	key_btn.add_theme_font_size_override(&"font_size", 16)
@@ -966,10 +965,10 @@ func _on_birthday_finished() -> void:
 func open_keys() -> void:
 	if is_instance_valid(_front):
 		return
-	var p := KeysPanel.new()
+	var p: Control = TouchEditor.new() if Keys.touch else KeysPanel.new() # 手机上是摆按键
 	_root.add_child(p)
 	_front = p
-	p.closed.connect(func() -> void:
+	p.connect("closed", func() -> void:
 		_front = null
 		var hud: Node = _world.call("get_hud") if is_instance_valid(_world) and _world.has_method("get_hud") else null
 		if hud != null and hud.has_method("refresh_key_names"):

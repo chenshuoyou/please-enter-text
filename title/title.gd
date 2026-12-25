@@ -386,7 +386,7 @@ func _paint_settings(vp: Vector2) -> void:
 		elif i == 4:
 			var kb := Rect2(row.position + Vector2(130.0, 5.0), Vector2(264.0, 36.0))
 			P5Theme.draw_box(_ui, kb, P5Theme.CREAM if i == _row else Color(0.2, 0.17, 0.18), 8.0, P5Theme.BLACK, 3.0, Color(0, 0, 0, 0))
-			_ui.draw_string(f, kb.position + Vector2(0.0, 25.0), "左手走路，右手打架" if Keys.touch else "看每个键干什么、换键", HORIZONTAL_ALIGNMENT_CENTER, kb.size.x, 19, P5Theme.INK if i == _row else P5Theme.CREAM)
+			_ui.draw_string(f, kb.position + Vector2(0.0, 25.0), "自己摆位置、调大小" if Keys.touch else "看每个键干什么、换键", HORIZONTAL_ALIGNMENT_CENTER, kb.size.x, 19, P5Theme.INK if i == _row else P5Theme.CREAM)
 		else:
 			for j: int in range(2):
 				var on: bool = (v > 0.5) == (j == 0)
@@ -440,8 +440,7 @@ func _settings_mouse(e: InputEvent) -> void:
 				continue
 			if i == 4:
 				_drag = -1
-				if not Keys.touch: # 手机没有键可换
-					_open_panel(KeysPanel.new())
+				_open_panel(TouchEditor.new() if Keys.touch else KeysPanel.new()) # 手机没有键可换，改成摆按键
 			elif i == 3:
 				_set_value(3, 1.0 - _value(3), true)
 			elif i == 5:
@@ -466,7 +465,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			_row = wrapi(_row + (1 if down else -1), 0, ROWS.size())
 		elif _row == 4:
 			if k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
-				_open_panel(KeysPanel.new())
+				_open_panel(TouchEditor.new() if Keys.touch else KeysPanel.new())
 		elif k in [KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D]:
 			var d: float = 0.05 if k in [KEY_RIGHT, KEY_D] else -0.05
 			_set_value(_row, _value(_row) + (d if _row < 3 else signf(-d)), true)
