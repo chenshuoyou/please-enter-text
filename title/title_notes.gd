@@ -11,10 +11,10 @@ const LETTER: Array[String] = ["这是我的邮箱", "玩的时候遇到问题�
 
 const DONE_TITLE := "第六个试玩版"
 const DONE: Array[String] = [
+	"电脑版双击就能玩",
 	"出安卓版了，手机能玩",
-	"触屏摇杆，自动瞄准",
 	"手机画质可以切换",
-	"宣传片做好了",
+	"图标每次打开都不一样",
 ]
 const NEXT_TITLE := "接下来"
 const NEXT: Array[String] = [

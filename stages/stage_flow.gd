@@ -522,6 +522,8 @@ func _end_final() -> void:
 	_ui.set_duel(false)
 	if StageRun.is_last():
 		StageRun.won = true
+		if StageRun.mode == "story":
+			StageRun.learn("won") # 通关以后，图标里两个人的处境对调
 		_ui.show_title("通关！", "“长大的我，还挺厉害的嘛。”" if StageRun.world == WorldDefs.LAST else ("“早该画完的。”" if StageRun.world == "blank" else "“拆得干干净净。”"), "", Color("#ffd23f"), 3.6)
 		await get_tree().create_timer(3.8).timeout
 		if is_inside_tree() and not RunState.run_ended:

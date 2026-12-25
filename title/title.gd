@@ -101,6 +101,14 @@ func _ready() -> void:
 		_chips.append({"id": "mail", "text": "", "fs": 19})
 	_chips.append({"id": "log", "text": "更新日志", "fs": 20})
 	_chips.append({"id": "git", "text": "", "fs": 19})
+	if is_test_run():
+		GameIcon.now = maxi(GameIcon.now, 0) # 测试不碰玩家的存档
+		GameIcon.flipped = GameIcon.won()
+	else:
+		GameIcon.start()
+	if GameIcon.flipped: # 通关以后右下角多一张贴纸：处境对调了
+		_chips.append({"id": "badge", "text": "", "fs": 19})
+		_tex["badge"] = GameIcon.picture()
 	_save = StageSave.read()
 	if not _save.is_empty():
 		ITEMS = SAVED
@@ -225,6 +233,8 @@ func _count() -> int:
 
 
 func _chip_rect(j: int) -> Rect2:
+	if _chips[j]["id"] == "badge":
+		return Rect2(_ui.size - Vector2(176.0, 214.0), Vector2(140.0, 140.0))
 	var x: float = 28.0
 	for i: int in range(j + 1):
 		var w: float = 54.0 # 只有图标没有字的（信封）就是一个小方块
@@ -245,6 +255,9 @@ func _paint_chips() -> void:
 			continue
 		var r := _chip_rect(j)
 		var k: float = _anim[ITEMS.size() + j]
+		if _chips[j]["id"] == "badge":
+			_paint_badge(r, k, enter)
+			continue
 		r.position.x -= (1.0 - enter) * (1.0 - enter) * 60.0
 		if _chips[j]["text"] != "":
 			P5Theme.draw_box(_ui, r, Color(P5Theme.INK, 0.86).lerp(P5Theme.CREAM, k), 10.0, P5Theme.CREAM.lerp(P5Theme.INK, k), 2.5, P5Theme.RED, Vector2(4, 5) * k)
@@ -261,6 +274,14 @@ func _paint_chips() -> void:
 	var at := Vector2(0.0, _ui.size.y - 36.0)
 	_ui.draw_string_outline(f, at, TitleNotes.VERSION, HORIZONTAL_ALIGNMENT_RIGHT, _ui.size.x - 30.0, 24, 8, Color(P5Theme.INK, 0.85 * a))
 	_ui.draw_string(f, at, TitleNotes.VERSION, HORIZONTAL_ALIGNMENT_RIGHT, _ui.size.x - 30.0, 24, Color(P5Theme.CREAM, a))
+
+
+## 通关贴纸：啪地贴上去；碰到它会抖
+func _paint_badge(r: Rect2, k: float, enter: float) -> void:
+	var pop: float = 1.0 + (1.0 - enter) * 0.6 + 0.08 * k
+	_ui.draw_set_transform(r.get_center(), 0.09 + sin(_now * 26.0) * 0.045 * k + sin(_now * 0.8) * 0.02, Vector2.ONE * pop)
+	_ui.draw_texture_rect(_tex["badge"], Rect2(-r.size * 0.5, r.size), false, Color(1, 1, 1, enter))
+	_ui.draw_set_transform(Vector2.ZERO)
 
 
 ## 小信封，选中时打开一点、露出信纸
@@ -525,6 +546,10 @@ func _do(id: String) -> void:
 			_open_panel(letter)
 		"log":
 			_open_panel(TitleLog.new())
+		"badge":
+			GameIcon.turn()
+			_tex["badge"] = GameIcon.picture()
+			SFX.play("item_select", -4.0)
 
 
 func _open_box(head: String, line: String, yes: String, done: Callable) -> void:
