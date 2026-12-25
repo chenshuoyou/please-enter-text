@@ -16,8 +16,8 @@ config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/砸屋 M0-3D"
 run/main_scene="res://title/title.tscn"
 boot_splash/bg_color=Color(0.055, 0.08, 0.11, 1)
-boot_splash/stretch_mode=4
-boot_splash/image="res://title/art/splash.png"
+boot_splash/stretch_mode=1
+boot_splash/minimum_display_time=1500
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [audio]
