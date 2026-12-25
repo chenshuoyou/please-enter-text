@@ -48,7 +48,7 @@ var _loose: Array[String] = [] # 不在这具身上的零件（飞出去的球�
 
 
 static func enabled() -> bool:
-	return BossTry.solid if BossTry.active else (OS.has_feature("android") or OS.get_cmdline_user_args().has("--boss3d"))
+	return BossTry.solid if BossTry.active else (OS.has_feature("template") or OS.get_cmdline_user_args().has("--boss3d"))
 
 
 func setup(scene: PackedScene, h: float, lift: float, p_kind: String = "wave") -> void:

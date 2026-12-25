@@ -404,7 +404,7 @@ static func use_rig() -> bool:
 	if BossTry.active:
 		return BossTry.hero
 	if _use_rig < 0:
-		_use_rig = 1 if OS.has_feature("android") or OS.get_cmdline_user_args().has("--hero3d") else 0
+		_use_rig = 1 if OS.has_feature("template") or OS.get_cmdline_user_args().has("--hero3d") else 0
 	return _use_rig == 1
 
 
