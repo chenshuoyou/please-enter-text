@@ -5,6 +5,7 @@ extends RefCounted
 ## 桌面上那个 exe 文件自己的图标写死在文件里，换不了，固定用 a1。
 
 const COUNT := 4
+const SCALES: Array[int] = [100, 125, 150, 175, 200, 250, 300]
 static var now: int = -1 # 这次打开用的是第几张
 static var flipped: bool = false
 
@@ -50,6 +51,13 @@ static func key() -> String:
 
 static func _apply() -> void:
 	if OS.has_feature("windows"):
-		DisplayServer.set_native_icon("res://title/icons/%s.ico" % key())
+		# 每种屏幕缩放一个文件，里面的图大小正好；让系统去缩大图会糊成一片噪点
+		var dpi: float = DisplayServer.screen_get_dpi(DisplayServer.get_primary_screen()) / 0.96
+		var best: int = SCALES[-1]
+		for s: int in SCALES:
+			if s >= dpi - 1.0:
+				best = s
+				break
+		DisplayServer.set_native_icon("res://title/icons/%s_%d.ico" % [key(), best])
 	elif not OS.has_feature("mobile"):
 		DisplayServer.set_icon(picture().get_image())
