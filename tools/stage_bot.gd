@@ -47,6 +47,7 @@ var _nai_t: float = 0.0
 var _train: bool = false # --train 有钱就练属性（谁便宜练谁），测成长曲线用
 var _hp_was: int = 0
 var _hurt_sum: int = 0 # 这一阶段一共挨了多少血（开 --god 也算）
+var _film_on: bool = false # --film 录宣传片：藏掉血条、按键、横幅这些界面，只留画面
 var _zoom: float = 0.0 # --zoom=0.45 截图只留 Boss 周围这么大一块（占画面高的几成）
 var _cuts: Array[Vector2] = [] # --cut-hp=秒:血量比例,… 到点把关底 Boss 的血压到这个比例，用来看大招和死法
 
@@ -63,6 +64,12 @@ func setup(flow: StageFlow, w: Node3D, p: Player) -> void:
 		elif a == "--counter": add_child(preload("res://tools/big_counter.gd").new())
 		elif a == "--god": _god = true
 		elif a == "--train": _train = true
+		elif a == "--film": _film_on = true
+		elif a.begins_with("--act="):
+			_idle = true
+			var fd: Node = load("res://tools/film_director.gd").new()
+			_w.add_child(fd)
+			fd.call("setup", _w, _p, a.trim_prefix("--act="))
 		elif a == "--range": _range = true
 		elif a == "--swing": _swing = true
 		elif a.begins_with("--keep="): _keep = float(a.trim_prefix("--keep="))
@@ -144,6 +151,13 @@ func _cast(c: Array) -> void:
 	print("[cast] %s %s" % [id, _p.get_skill_runner().try_cast_slot(0)])
 
 
+func _hide_ui() -> void:
+	for n: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		var sc: Script = n.get_script() as Script
+		if sc != null and sc.resource_path in (["res://ui/hud.gd", "res://stages/stage_hud.gd", "res://cards/duo_banner.gd", "res://stages/boss_try/boss_try_hud.gd"] if _show == "" else ["res://ui/hud.gd"]):
+			(n as CanvasLayer).offset = Vector2(9999.0, 9999.0) # 有的界面会自己再显示出来，直接挪出画面
+
+
 func _film() -> void:
 	# 连拍：存主角周围一块，文件名 b<第几组>_<第几张>
 	await RenderingServer.frame_post_draw
@@ -158,6 +172,11 @@ func _film() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _film_on:
+		_hide_ui()
+		if not OS.get_cmdline_user_args().has("--show=new") and RunState.build.item_choice_requested.get_connections().size() > 0 and _flow != null:
+			for c: Dictionary in RunState.build.item_choice_requested.get_connections():
+				RunState.build.item_choice_requested.disconnect(c["callable"])
 	if not _nai.is_empty():
 		_drive_nai(delta)
 	if not _casts.is_empty() and _t >= float(_casts[0][0]):
@@ -233,8 +252,8 @@ func _process(delta: float) -> void:
 			_w.add_child(c)
 			var a: float = TAU * float(i) / float(_crowd)
 			c.global_position = _p.global_position + Vector3(cos(a), 0.0, sin(a)) * (4.0 + 1.6 * float(i % 3))
-			c.max_hp = 9999
-			c.hp = 9999
+			c.max_hp = 9999 if not _film_on else 26 # 拍片子时要能被打飞
+			c.hp = c.max_hp
 			if _range:
 				c.set_physics_process(false)
 				var ra: float = lerpf(-0.7, 0.7, float(i) / maxf(float(_crowd - 1), 1.0))
