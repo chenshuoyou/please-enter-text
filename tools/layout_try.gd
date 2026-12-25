@@ -17,6 +17,7 @@ func _go() -> void:
 	get_tree().current_scene = null
 	get_tree().create_timer(75.0, true, false, true).timeout.connect(func() -> void: get_tree().quit(9))
 	Input.emulate_touch_from_mouse = false
+	TouchLayout.reset() # 上次没跑完会留下挪过的摆法
 	TitleScreen.stay = true
 	get_tree().change_scene_to_file(TitleScreen.SELF)
 	await _wait(3.0)
