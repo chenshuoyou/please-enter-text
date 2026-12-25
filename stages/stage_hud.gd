@@ -439,6 +439,14 @@ class PickPanel extends Control:
 		var total: float = w * n + gap * (n - 1)
 		return Rect2(size.x * 0.5 - total * 0.5 + i * (w + gap), 118.0, w, h)
 
+	## 点在哪一幅上。整一列从上到下都算，两幅中间的空当一人一半
+	func _at(p: Vector2) -> int:
+		for i: int in range(_offers.size()):
+			var r: Rect2 = _frame_rect(i)
+			if absf(p.x - r.get_center().x) < r.size.x * 0.5 + 48.0 and p.y > 70.0:
+				return i
+		return -1
+
 	func pick(i: int) -> void:
 		if _chosen >= 0 or _t < 0.5 or i < 0 or i >= _offers.size():
 			return
@@ -447,11 +455,10 @@ class PickPanel extends Control:
 		SFX.play("glass_break", 2.0)
 
 	func _gui_input(e: InputEvent) -> void:
+		if e is InputEventMouse: # 点的时候也重新算：手机上手指没有“悬停”，以前点画常常没反应
+			_hover = _at((e as InputEventMouse).position)
 		if e is InputEventMouseMotion:
-			_hover = -1
-			for i: int in range(_offers.size()):
-				if _frame_rect(i).grow_individual(20.0, 20.0, 20.0, 150.0).has_point((e as InputEventMouseMotion).position):
-					_hover = i
+			return
 		elif e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			pick(_hover)
 			accept_event()

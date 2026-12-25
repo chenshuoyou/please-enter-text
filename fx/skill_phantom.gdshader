@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 招式贴图（龙头、火隼、拳头、巨掌……）：显形和消散都用噪声啃边，边上一圈米白
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform float dissolve = 0.0; // 0 完整 1 没了
@@ -9,7 +10,7 @@ uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 0.0); // a = 染色比例
 uniform float wave = 0.0; // 尾部抖动幅度（越靠左越大）
 uniform vec3 edge_col : source_color = vec3(1.0, 0.94, 0.80);
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);

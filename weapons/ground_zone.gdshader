@@ -1,12 +1,13 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 
 // 地上的一滩：水渍（边缘不规则、有高光）或者火（会翻滚的两色火苗），都是平涂硬边
 uniform float fire : hint_range(0.0, 1.0) = 0.0;
 uniform float life : hint_range(0.0, 1.0) = 1.0;
 uniform float seed = 0.0;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);

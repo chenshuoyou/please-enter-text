@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 泼出去的一片冰红茶：扇形往外甩，前沿是一条条水舌，落下来时破成洞
 uniform float radius = 6.0;
 uniform float tall = 1.6;
@@ -11,7 +12,7 @@ uniform vec3 deep : source_color = vec3(0.36, 0.13, 0.03);
 uniform vec3 mid : source_color = vec3(0.74, 0.33, 0.06);
 uniform vec3 lite : source_color = vec3(1.0, 0.72, 0.26);
 uniform vec3 foam : source_color = vec3(1.0, 0.95, 0.76);
-float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h(vec2 p) { return rnd2(p); }
 float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
 void vertex() {
 	float r = mix(0.12, 1.0, UV.y) * radius * max(front, 0.05);

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 粉笔圆：像圆规一样从一点绕一圈画出来，有粉笔的颗粒和深浅；擦掉时一块块掉粉
 uniform float size = 4.0;    // 平面边长的一半（米）
 uniform float r = 3.0;
@@ -10,7 +11,7 @@ uniform float start = 0.0;
 uniform float seed = 0.0;
 uniform vec3 chalk : source_color = vec3(0.957, 0.965, 0.933);
 varying vec3 wp;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);

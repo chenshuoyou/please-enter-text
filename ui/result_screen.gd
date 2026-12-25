@@ -23,7 +23,7 @@ func _ready() -> void:
 	_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_board)
 	_back.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and _board.hot():
+		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and _board.hot((e as InputEventMouseButton).global_position):
 			_restart())
 
 
@@ -167,8 +167,8 @@ class Board extends Control:
 			items.append([id, int(m[id])])
 		item_total = b.acquired_items.size()
 
-	func hot() -> bool:
-		return BUTTON.grow(8.0).has_point(get_local_mouse_position())
+	func hot(at: Vector2 = Vector2.INF) -> bool: # 点的时候传点的位置（全屏坐标），手机上“鼠标位置”不一定是这根手指
+		return BUTTON.grow(8.0).has_point(get_global_transform().affine_inverse() * at if at.is_finite() else get_local_mouse_position())
 
 	func _process(delta: float) -> void:
 		if not is_visible_in_tree():

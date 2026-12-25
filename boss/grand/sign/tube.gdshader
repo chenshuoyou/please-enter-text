@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 地上的一根霓虹灯管：on 0 灭 1 亮；dead 坏掉的那一笔，一抽一抽；surge 全亮那一下
 uniform vec2 size = vec2(4.0, 10.0);
 uniform vec3 col : source_color = vec3(1.0, 0.28, 0.62);
@@ -14,7 +15,7 @@ void fragment() {
 	float d = length(vec2(p.x, max(abs(p.y) - half_l, 0.0)));
 	float r = 0.30;
 	float buzz = 0.90 + 0.10 * sin(TIME * 61.0 + seed);
-	float broke = step(0.72, fract(sin(floor(TIME * 13.0 + seed)) * 43758.5)) * 0.35;
+	float broke = step(0.72, rnd1(floor(TIME * 13.0 + seed))) * 0.35;
 	float k = mix(on * buzz, broke, dead);
 	float glass = 1.0 - smoothstep(r - 0.03, r + 0.03, d);
 	float core = 1.0 - smoothstep(r * 0.35, r * 0.75, d);

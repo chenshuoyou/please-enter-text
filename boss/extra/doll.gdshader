@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_always;
+#include "res://fx/rand.gdshaderinc"
 // 整块老 Boss 用的三渲二（toon_tex 加上弯腰拧身抬手）：底色来自模型贴图；光向固定在镜头空间，只压一层干净的影子，皮肤不压影
 uniform sampler2D tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float lift = 0.0;        // 贴图若整体提亮过，这里压回去
@@ -49,7 +50,7 @@ void fragment() {
 	vec3 s = clamp((texture(tex, UV).rgb - lift) / (1.0 - lift), 0.0, 1.0);
 	float g = dot(s, vec3(0.3, 0.59, 0.11));
 	s = clamp(mix(vec3(g), s, sat), 0.0, 1.0);
-	s = mix(s, mix(vec3(0.94, 0.91, 0.83), vec3(0.08, 0.095, 0.11), smoothstep(0.15, 0.75, g)), step(fract(sin(dot(floor(FRAGCOORD.xy / 3.0), vec2(12.9898, 78.233))) * 43758.5453) + 0.001, nega));
+	s = mix(s, mix(vec3(0.94, 0.91, 0.83), vec3(0.08, 0.095, 0.11), smoothstep(0.15, 0.75, g)), step(rnd2(floor(FRAGCOORD.xy / 3.0)) + 0.001, nega));
 	vec3 base = pow(s, vec3(2.2));
 	float skin = smoothstep(0.72, 0.82, s.r) * smoothstep(0.55, 0.66, s.g) * skin_flat;
 	float lit = max(smoothstep(t1 - w1, t1 + w1, l), skin);

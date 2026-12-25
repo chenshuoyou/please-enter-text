@@ -535,6 +535,13 @@ func find_nearest_helicopter(origin: Vector3, max_range: float) -> PoliceHelicop
 	return best_h
 
 
+## 扑过去的招式找第一个目标：平时找最近的；手机上拖了方向，就挑那个方向上最近的，那边没人就朝那边空放
+func first_enemy(max_range: float, aim_dir: Vector3) -> Node3D:
+	if Keys.touch and is_instance_valid(Keys.pad) and Keys.pad.call("is_aimed"):
+		return Keys.pad.call("foe_toward", player, aim_dir, max_range)
+	return find_nearest_enemy(player.global_position, max_range, true, true)
+
+
 func find_nearest_enemy(origin: Vector3, max_range: float, include_ground_bosses: bool = true, include_heli: bool = false) -> Node3D:
 	include_heli = include_heli or include_ground_bosses # 直升机和地面重兵一样能锁
 	var tree: SceneTree = get_tree()

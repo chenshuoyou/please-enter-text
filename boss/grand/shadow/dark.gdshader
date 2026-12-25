@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 关灯：整块地黑下来，只剩灯底下一圈亮；黑里有眼睛在眨，影子的指头往亮处伸
 uniform vec2 lamp = vec2(0.0);
 uniform float r = 4.6;
@@ -7,7 +8,7 @@ uniform float k = 0.0;       // 黑到几成
 uniform float reach = 0.0;   // 指头伸进来多少（快要扑过来时）
 uniform float snap = 0.0;    // 扑过来那一下
 varying vec3 wp;
-float h1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float h1(vec2 p) { return rnd2(p); }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec2 v = wp.xz - lamp;

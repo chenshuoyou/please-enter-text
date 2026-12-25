@@ -1,3 +1,4 @@
+#include "res://fx/rand.gdshaderinc"
 // 立体浪的公共部分：形状在顶点里算，本体和描边两遍共用，所以两遍永远对得上。
 // 网格约定：VERTEX.x/y = 浪的截面（宽 1、高 1），UV.x = 沿浪长方向 0..1，UV.y = 沿截面 0..1（背脚→浪尖→唇→前脚），UV2.x = 泡沫手指量，UV2.y = 1 表示截面封口
 uniform float grow = 1.0;    // 0 没起来 1 立起来
@@ -8,7 +9,7 @@ uniform float tall = 2.7;
 uniform float wide = 2.4;
 uniform float seed = 0.0;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);

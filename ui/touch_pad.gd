@@ -1,12 +1,17 @@
 extends CanvasLayer
 ## 手机触屏操作：左半边浮动摇杆，右下角一圈按钮（位置和大小能自己摆，见 touch_layout.gd）。只在手机上（或命令行带 --touch 试用时）出现，电脑版完全不碰。
 ## 按钮按下等于对应的键按下，记在 Keys.held 里。瞄准默认自动找最近的敌人，按住攻击键往外拖就改成手动。
+## 招式和扔弹是松手才放：点一下自动瞄，按住往外拖自己选方向和远近（地上会画出来，见 skill_aim.gd），拖到叉上松手就不放。
 
 const DEAD := 0.16
 const FAR := 9.5 # 自动瞄准找多远的敌人
 const FOES: Array[StringName] = [&"police", &"maodie_boss", &"tanks", &"police_mechs", &"helicopters"]
 const DEAD_ASK: Array[StringName] = [&"is_dead", &"is_defeated", &"is_destroyed"]
 const NEAR_PROP := 3.6 # 没敌人时，手边能砸的东西
+const AIMED: Array[String] = ["skill1", "skill2", "throw"] # 能拖着放的
+const PULL_DEAD := 22.0 # 手指动这么点还算点一下
+const PULL_FULL := 115.0 # 拖这么远就是最远
+const QUIT_R := 46.0
 
 var player: Player
 var _face: Control
@@ -17,11 +22,32 @@ var _t: float = 0.0
 var _slow: float = 0.0
 var _prey: Node3D
 var _prey_t: float = 0.0
+var _pull: Dictionary = {} # 正拖着的按钮 -> {"at": 按下的位置, "v": 方向和远近, "t": 按了多久, "quit": 在不在叉上}
+var _shot: Dictionary = {} # 刚松手放出去的那一下：{"id", "v", "left"}，招式放完之前都朝这边
+var _let: Dictionary = {} # 松了手的按钮 -> 还要当成按着几个物理帧（手机卡的时候点得快会漏掉）
+var _mouse_i: int = -1 # 系统拿哪根手指当鼠标
+var _tip: int = 2 # 头两次放招提醒能拖
 
 
 func aim_point(p: Player) -> Vector3:
+	if is_aimed():
+		return SkillAim.point(p.global_position, _shot["v"], SkillAim.shape(_shot["id"], _sid(_shot["id"])))
 	if Keys.drag != Vector2.ZERO:
 		return p.global_position + Vector3(Keys.drag.x, 0.0, Keys.drag.y) * 7.0
+	return _auto_point(p)
+
+
+## 这一下是不是拖着放的
+func is_aimed() -> bool:
+	return not _shot.is_empty()
+
+
+## 拖的方向上最近的敌人（扑过去的招式用）
+func foe_toward(p: Player, dir: Vector3, reach: float) -> Node3D:
+	return _near_foe(p, reach, dir)
+
+
+func _auto_point(p: Player) -> Vector3:
 	var now: float = Time.get_ticks_msec() * 0.001
 	if now - _prey_t > 0.12 or not is_instance_valid(_prey):
 		_prey_t = now
@@ -33,18 +59,26 @@ func aim_point(p: Player) -> Vector3:
 	return p.global_position + p.get_aim_dir() * 3.0
 
 
-func _find(p: Player) -> Node3D:
+## dir 不是零就只找那个方向的
+func _near_foe(p: Player, reach: float, dir: Vector3 = Vector3.ZERO) -> Node3D:
 	var foe: Node3D = null
-	var fd: float = FAR
+	var fd: float = reach
 	for g: StringName in FOES:
 		for n: Node in p.get_tree().get_nodes_in_group(g):
 			var e := n as Node3D
 			if e == null or e.is_queued_for_deletion() or DEAD_ASK.any(func(m: StringName) -> bool: return e.has_method(m) and bool(e.call(m))):
 				continue
-			var d: float = Vector2(e.global_position.x - p.global_position.x, e.global_position.z - p.global_position.z).length()
-			if d < fd:
-				fd = d
+			var v := Vector2(e.global_position.x - p.global_position.x, e.global_position.z - p.global_position.z)
+			if dir != Vector3.ZERO and (absf(v.angle_to(Vector2(dir.x, dir.z))) > SkillAim.SIDE or (e is Police and (e as Police).state == Police.State.CAUGHT_PILE)):
+				continue
+			if v.length() < fd:
+				fd = v.length()
 				foe = e
+	return foe
+
+
+func _find(p: Player) -> Node3D:
+	var foe: Node3D = _near_foe(p, FAR)
 	if foe != null:
 		return foe
 	var best: Node3D = null
@@ -83,6 +117,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		Keys.press_esc()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		_mouse_i = -1
 		_drop_all()
 
 
@@ -92,7 +127,25 @@ func _busy() -> bool:
 
 func _drop_all() -> void:
 	_fingers.clear()
+	_pull.clear()
+	_shot.clear()
+	_let.clear()
 	Keys.let_go()
+
+
+func _physics_process(_delta: float) -> void:
+	for id: String in _let.keys():
+		_let[id] -= 1
+		if _let[id] <= 0:
+			_let.erase(id)
+			Keys.held.erase(id)
+			if id == "attack":
+				Keys.drag = Vector2.ZERO
+	if is_aimed():
+		_shot["left"] -= 1
+		var sr: SkillRunner = player.get_skill_runner() if is_instance_valid(player) else null
+		if _shot["left"] <= 0 and (_shot["id"] == "throw" or sr == null or not sr.is_skill_active()):
+			_shot.clear()
 
 
 func _process(delta: float) -> void:
@@ -102,6 +155,8 @@ func _process(delta: float) -> void:
 	if off and visible:
 		_drop_all()
 	visible = not off
+	for id: String in _pull:
+		_pull[id]["t"] += delta
 	if visible:
 		_face.queue_redraw()
 
@@ -139,6 +194,10 @@ func _shown(id: String) -> bool:
 	return true
 
 
+func _sid(id: String) -> String:
+	return "" if id == "throw" else _skill(0 if id == "skill1" else 1)
+
+
 func _skill(i: int) -> String:
 	var b: BuildState = RunState.build
 	return b.skill_slots[i] if b != null and i < b.skill_slots.size() else ""
@@ -157,8 +216,42 @@ func _hit_button(p: Vector2) -> String:
 	return got
 
 
+## 取消用的叉：右上角；按钮要是被挪到那边了，就换到上边中间
+func _quit_spot(id: String) -> Vector2:
+	var q := Vector2(_vp().x - 150.0, 104.0)
+	return q if _spot(id).distance_to(q) > 230.0 else Vector2(_vp().x * 0.5, 104.0)
+
+
+## 系统只拿第一根手指当鼠标。左手还按着摇杆时弹出选牌、选画，右手怎么点都没反应，这里替它补一下
+func _spare_click(e: InputEvent) -> bool:
+	var t := e as InputEventScreenTouch
+	if t == null:
+		return false
+	if not t.pressed:
+		if t.index == _mouse_i:
+			_mouse_i = -1
+		return false
+	if _mouse_i < 0:
+		_mouse_i = t.index
+		return false
+	return t.index != _mouse_i
+
+
+func _click(p: Vector2) -> void:
+	for on: bool in [true, false]:
+		var m := InputEventMouseButton.new()
+		m.button_index = MOUSE_BUTTON_LEFT
+		m.pressed = on
+		m.position = p
+		m.global_position = p
+		get_viewport().push_input(m, true)
+
+
 func _input(e: InputEvent) -> void:
+	var spare: bool = _spare_click(e)
 	if not visible or _busy():
+		if spare:
+			_click.call_deferred((e as InputEventScreenTouch).position)
 		return
 	if e is InputEventScreenTouch:
 		var t := e as InputEventScreenTouch
@@ -177,7 +270,11 @@ func _touch(i: int, p: Vector2) -> void:
 	var id: String = _hit_button(p)
 	if id != "":
 		_fingers[i] = id
-		Keys.held[id] = true
+		if AIMED.has(id):
+			_pull[id] = {"at": p, "v": Vector2.ZERO, "t": 0.0, "quit": false}
+		else:
+			_let.erase(id)
+			Keys.held[id] = true
 		if OS.has_feature("mobile") and id != "attack":
 			Input.vibrate_handheld(12)
 	elif _stick_side(p) and not _fingers.values().has("stick"):
@@ -201,6 +298,10 @@ func _move(i: int, p: Vector2) -> void:
 	elif id == "attack":
 		var d: Vector2 = p - _spot("attack")
 		Keys.drag = d.normalized() if d.length() > 58.0 * TouchLayout.zoom("attack") else Vector2.ZERO
+	elif _pull.has(id):
+		var v: Vector2 = p - (_pull[id]["at"] as Vector2)
+		_pull[id]["v"] = Vector2.ZERO if v.length() < PULL_DEAD else v.limit_length(PULL_FULL) / PULL_FULL
+		_pull[id]["quit"] = p.distance_to(_quit_spot(id)) < QUIT_R + 14.0
 
 
 func _lift(i: int) -> void:
@@ -209,14 +310,26 @@ func _lift(i: int) -> void:
 	if id == "stick":
 		Keys.stick = Vector2.ZERO
 		_knob = Vector2.ZERO
+	elif _pull.has(id):
+		var d: Dictionary = _pull[id]
+		_pull.erase(id)
+		if d["quit"]:
+			return
+		_shot.clear()
+		if d["v"] != Vector2.ZERO:
+			_shot = {"id": id, "v": d["v"], "left": 6}
+		if id != "throw":
+			_tip = 0 if d["v"] != Vector2.ZERO else _tip - 1
+		Keys.held[id] = true
+		_let[id] = 2
 	elif id != "":
-		Keys.held.erase(id)
-		if id == "attack":
-			Keys.drag = Vector2.ZERO
+		_let[id] = 2
 
 
 func _paint() -> void:
 	var c: Control = _face
+	for id: String in _pull:
+		_paint_aim(id)
 	# 摇杆
 	var moving: bool = _fingers.values().has("stick")
 	TouchLayout.draw_stick(c, _base if moving else _spot("stick"), _knob if moving else Vector2.ZERO, TouchLayout.radius("stick"), moving)
@@ -226,12 +339,46 @@ func _paint() -> void:
 	TouchLayout.draw_pause(c, _spot("pause"), TouchLayout.radius("pause"))
 
 
+## 地上的范围；没拖就是自动瞄的那个
+func _paint_aim(id: String) -> void:
+	var d: Dictionary = _pull[id]
+	var v: Vector2 = d["v"]
+	if v == Vector2.ZERO and d["t"] < 0.16: # 只是点一下，不闪
+		return
+	var c: Control = _face
+	var quit: bool = d["quit"]
+	if _ready_now(id):
+		var sh: Dictionary = SkillAim.shape(id, _sid(id))
+		var to: Vector3 = SkillAim.point(player.global_position, v, sh) if v != Vector2.ZERO else _auto_point(player)
+		if sh["kind"] == "spot": # 自动瞄的敌人太远，也只能落到最远处
+			to = player.global_position + (to - player.global_position).limit_length(sh["far"])
+		var foe: Node3D = null
+		if sh["kind"] == "pick":
+			foe = _near_foe(player, sh["r"], to - player.global_position)
+		SkillAim.paint(c, player, sh, to, foe, Color(P5Theme.CREAM, 0.35) if quit else P5Theme.CREAM)
+	if v != Vector2.ZERO:
+		var at: Vector2 = d["at"]
+		c.draw_arc(at, PULL_FULL, 0.0, TAU, 48, Color(P5Theme.CREAM, 0.4), 3.0, true)
+		c.draw_circle(at + v * PULL_FULL, 26.0, Color(P5Theme.CREAM, 0.55), true, -1.0, true)
+		var q: Vector2 = _quit_spot(id)
+		TouchLayout.disc(c, q, QUIT_R * (1.12 if quit else 1.0), P5Theme.RED if quit else P5Theme.BLACK)
+		for s: float in [1.0, -1.0]:
+			c.draw_line(q + Vector2(-15.0, -15.0 * s), q + Vector2(15.0, 15.0 * s), P5Theme.WHITE, 7.0, true)
+
+
+func _ready_now(id: String) -> bool:
+	if id == "throw":
+		return player.bomb_count > 0
+	var sr: SkillRunner = player.get_skill_runner()
+	return sr != null and sr.can_cast_slot(0 if id == "skill1" else 1)
+
+
 func _paint_button(b: Array) -> void:
 	var c: Control = _face
 	var id: String = b[0]
 	var o: Vector2 = _spot(id)
 	var big: float = TouchLayout.zoom(id)
-	var down: bool = Keys.held.has(id)
+	var down: bool = Keys.held.has(id) or _pull.has(id)
 	var r: float = TouchLayout.radius(id) * (0.92 if down else 1.0)
 	var main: bool = id == "attack"
 	TouchLayout.disc(c, o, r, P5Theme.RED if main or down else P5Theme.BLACK)
@@ -275,6 +422,8 @@ func _paint_button(b: Array) -> void:
 		c.draw_colored_polygon(pts, Color(P5Theme.BLACK, 0.62))
 		if left > 0.05:
 			TouchLayout.word(c, "%.0f" % ceilf(left), o, int(30.0 * big), P5Theme.CREAM)
+	if _tip > 0 and id.begins_with("skill") and cool <= 0.0 and _pull.is_empty():
+		TouchLayout.word(c, "按住拖方向", o - Vector2(0.0, r + 18.0), 17, P5Theme.CREAM)
 	if main and Keys.drag != Vector2.ZERO: # 手动瞄准：往外指一个尖
 		var sd: Vector2 = Keys.drag.orthogonal() * 16.0
 		c.draw_colored_polygon(PackedVector2Array([o + Keys.drag * (r + 30.0), o + Keys.drag * (r + 8.0) + sd, o + Keys.drag * (r + 8.0) - sd]), P5Theme.CREAM)

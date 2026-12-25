@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 浮世绘漩涡：三条浪臂往中间拧，臂与臂之间露出沙地；边上一圈泡沫花边，中心是深色的眼
 uniform float grow = 0.0;  // 0 没有 1 转满
 uniform float gone = 0.0;
@@ -10,7 +11,7 @@ uniform vec3 pale : source_color = vec3(0.55, 0.75, 0.86);
 uniform vec3 foam : source_color = vec3(0.985, 0.955, 0.875);
 uniform vec3 ink : source_color = vec3(0.07, 0.12, 0.22);
 uniform float phase = 0.0;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);

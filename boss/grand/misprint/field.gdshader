@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 地上的三色套印：每种墨各印各的花样，三种都盖到的地方发黑——只有黑的地方要命
 uniform vec4 pat[3];   // 种类 周期 宽度 相位
 uniform vec2 org[3];   // 方向或圆心
@@ -39,7 +40,7 @@ void fragment() {
 		for (int j = 0; j < 2; j++) if (rct[i * 2 + j] != vec4(0.0)) d = max(d, half_w - seg(p, rct[i * 2 + j].xy, rct[i * 2 + j].zw));
 		float m = smoothstep(-aw, aw, d);
 		// 油墨颗粒：里面不是死平的一块
-		float g = fract(sin(dot(floor(p * 14.0) + float(i) * 7.0, vec2(12.9898, 78.233))) * 43758.5453);
+		float g = rnd2(floor(p * 14.0) + float(i) * 7.0);
 		m *= 0.90 + 0.10 * step(0.12, g);
 		c *= mix(vec3(1.0), INK[i], m);
 		any = max(any, m);

@@ -41,7 +41,7 @@ static func get_def(skill_id: String) -> Dictionary:
 				"short_name": "如来掌",
 				"shout": "从天而降的掌法！",
 				"cooldown": Tuning.SKILL_PALM_CD,
-				"desc": "鼠标处0.8秒后落下巨掌，4米内高伤击晕2秒并压碎墙板与家具，叠加3层裂痕。",
+				"desc": "瞄准处0.8秒后落下巨掌，4米内高伤击晕2秒并压碎墙板与家具，叠加3层裂痕。",
 				"is_ultimate": true,
 				"protection": Tuning.SKILL_PALM_PROTECT,
 				"shake": Tuning.SKILL_PALM_SHAKE,
@@ -83,7 +83,7 @@ static func get_def(skill_id: String) -> Dictionary:
 				"short_name": "龙吼滚",
 				"shout": "龙吼·滚！",
 				"cooldown": Tuning.SKILL_ROAR_CD,
-				"desc": "朝鼠标方向60度12米扇形发出冲击波，将敌人、车辆、家具全部按距离吹飞。",
+				"desc": "朝瞄准方向60度12米扇形发出冲击波，将敌人、车辆、家具全部按距离吹飞。",
 				"is_ultimate": false,
 				"protection": Tuning.SKILL_ROAR_PROTECT,
 				"shake": Tuning.SKILL_ROAR_SHAKE,
@@ -233,11 +233,11 @@ static func create_skill_instance(skill_id: String) -> SkillBase:
 
 # === 升级：Lv.2 数值强化，Lv.3 两种打法二选一 ===
 const BRANCHES: Dictionary = {
-	"palm": {"a": ["连环掌", "连拍三掌，后两掌跟着鼠标落下。"], "b": ["掌印灼烧", "掌印烧 6 秒，踩上去的人持续掉血。"]},
+	"palm": {"a": ["连环掌", "连拍三掌，后两掌跟着瞄准的地方落。"], "b": ["掌印灼烧", "掌印烧 6 秒，踩上去的人持续掉血。"]},
 	"kick": {"a": ["边走边踢", "踢的时候可以走动，走到哪踢到哪。"], "b": ["漩涡脚", "把 7 米内的人全吸过来，再一脚踢飞。"]},
 	"atata": {"a": ["三连逮捕", "连打 3 个目标，最后一起飞出去。"], "b": ["铁腕", "打死目标立刻冷却完毕，打 Boss 返还一半冷却。"]},
 	"roar": {"a": ["保龄球", "吹飞的人撞到别人，撞上的也受伤倒地。"], "b": ["环吼", "改成 360 度，身边一圈全部吹飞。"]},
-	"slam": {"a": ["三连砸", "连砸三下，一下比一下大。"], "b": ["地裂", "裂缝朝鼠标方向冲出 12 米，沿途喷碎石。"]},
+	"slam": {"a": ["三连砸", "连砸三下，一下比一下大。"], "b": ["地裂", "裂缝朝瞄准方向冲出 12 米，沿途喷碎石。"]},
 	"falcon": {"a": ["瞬发", "几乎不用蓄力，抬手就打。"], "b": ["爆裂拳", "飞到终点时炸开，炸伤周围一圈。"]},
 	"dimension_slash": {"a": ["次元聚拢", "先把人吸到一起再斩，伤害 +25%。"], "b": ["余韵", "收刀后 5 秒，空中不断落下斩击。"]},
 	"dunk": {"a": ["三连扣", "扣完接着跳，连扣 3 个人。"], "b": ["盖帽", "范围更大，眩晕翻倍，落地回 5 血。"]},

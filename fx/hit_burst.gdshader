@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 命中的那一下。UV 的 +x 是力的方向：往前炸得远，往后只有一点点。全是硬边平涂，按画风换 style。
 uniform int style = 0;
 uniform float p = 0.0;      // 0→1 的寿命
@@ -9,8 +10,8 @@ uniform vec3 c1 : source_color = vec3(1.0, 0.95, 0.84); // 芯
 uniform vec3 c2 : source_color = vec3(0.83, 0.07, 0.16); // 主色
 uniform vec3 c3 : source_color = vec3(0.03, 0.02, 0.03); // 描边
 
-float h1(float n) { return fract(sin(n * 12.9898 + 4.1) * 43758.5453); }
-float h2(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+float h1(float n) { return rnd1(n * 12.9898 + 4.1); }
+float h2(vec2 q) { return rnd2(q); }
 float vn(vec2 q) {
 	vec2 i = floor(q); vec2 f = fract(q); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);

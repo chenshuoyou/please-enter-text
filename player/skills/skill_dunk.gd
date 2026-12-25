@@ -111,7 +111,7 @@ func start(_aim_pos: Vector3, aim_dir: Vector3) -> void:
 		finish()
 		return
 	_start_pos = player.global_position
-	_leap_to(find_nearest_enemy(_start_pos, area(Tuning.SKILL_DUNK_RANGE), true, true), aim_dir)
+	_leap_to(first_enemy(area(Tuning.SKILL_DUNK_RANGE), aim_dir), aim_dir)
 
 
 func _leap_to(foe: Node3D, aim_dir: Vector3) -> void:

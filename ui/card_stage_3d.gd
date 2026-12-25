@@ -930,10 +930,11 @@ func _eval_low_parabola(p0: Vector3, p1: Vector3, max_center_y: float, z_bulge: 
 	return Vector3(x, y, z)
 
 
-func _pick_card_under_mouse() -> void:
+## 点的时候要把点的位置传进来：手机上“鼠标位置”只跟第一根手指走，拿它算会点不中
+func _pick_card_under_mouse(at: Vector2 = Vector2.INF) -> void:
 	if _camera_3d == null or _vp_3d == null:
 		return
-	var local_mouse: Vector2 = get_local_mouse_position()
+	var local_mouse: Vector2 = at if at.is_finite() else get_local_mouse_position()
 	var my_sz: Vector2 = size if size.x > 10.0 else Vector2(1280.0, 720.0)
 	if local_mouse.x < 0.0 or local_mouse.y < 0.0 or local_mouse.x > my_sz.x or local_mouse.y > my_sz.y:
 		if _hovered_idx != -1:
@@ -990,7 +991,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			_pick_card_under_mouse()
+			_pick_card_under_mouse(mb.position)
 			if mb.pressed:
 				if _hovered_idx >= 0:
 					_pressed_idx = _hovered_idx

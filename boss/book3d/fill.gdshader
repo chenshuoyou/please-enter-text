@@ -1,12 +1,13 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 填空题那张大书页：中间挖一个空格（hole：中心 uv、半宽 uv）。shade 是倒下来时的明暗，burn 是最后碎掉
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
 uniform vec4 hole = vec4(0.5, 0.5, 0.1, 0.13);
 uniform float shade = 1.0;
 uniform float burn = 0.0;
 uniform float aspect = 1.44;
-float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h(vec2 p) { return rnd2(p); }
 void fragment() {
 	vec2 q = abs(UV - hole.xy) - hole.zw;
 	float d = max(q.x * aspect, q.y);

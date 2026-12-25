@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 全场大招：整块擂台慢慢变满，只有几个圆圈里是安全的。kind 0 涨水 1 曝光
 uniform int kind = 0;
 uniform vec2 spots[3];
@@ -29,7 +30,7 @@ void fragment() {
 	} else {
 		vec2 c = floor(wp.xz * 7.0);
 		float chk = mod(c.x + c.y, 2.0);
-		float on = step(fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453), progress * 0.92 + boom);
+		float on = step(rnd2(c), progress * 0.92 + boom);
 		vec3 lit = vec3(0.90, 0.85, 0.68);
 		ALBEDO = mix(vec3(0.015, 0.02, 0.025), lit, max(out_k * on, ring));
 		ALPHA = clamp(mix(0.94, max(on * 0.96, 0.18 * chk), out_k) + ring, 0.0, 1.0) * fade;

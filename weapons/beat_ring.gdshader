@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 
 // 音响的一拍：外圈是一排均衡器小柱子，重拍更粗更高
 uniform float k : hint_range(0.0, 1.0) = 0.0;
@@ -7,7 +8,7 @@ uniform float heavy : hint_range(0.0, 1.0) = 0.0;
 uniform float spin = 0.0;
 uniform vec4 tint : source_color = vec4(1.0);
 
-float hash(float n) { return fract(sin(n * 91.7) * 43758.5); }
+float hash(float n) { return rnd1(n * 91.7); }
 
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.2;

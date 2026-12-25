@@ -1,11 +1,12 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 一滩溅开的墨：边上带尖，周围几颗小墨点
 uniform vec3 col : source_color = vec3(0.055, 0.06, 0.085);
 uniform float grow = 1.0;
 uniform float fade = 1.0;
 uniform float seed = 0.0;
-float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h(vec2 p) { return rnd2(p); }
 float vn(float x) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h(vec2(mod(i, 14.0), seed)), h(vec2(mod(i + 1.0, 14.0), seed)), f); }
 void fragment() {
 	vec2 q = (UV - 0.5) * 2.0;

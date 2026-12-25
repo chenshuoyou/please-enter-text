@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 地上的水洼：不规则边缘、深色描边、会动的高光；burn=1 时变成火焰
 
 uniform vec4 tint : source_color = vec4(0.55, 0.24, 0.05, 0.8);
@@ -7,7 +8,7 @@ uniform float seed = 0.0;
 uniform float burn = 0.0;
 uniform float fade = 1.0;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);

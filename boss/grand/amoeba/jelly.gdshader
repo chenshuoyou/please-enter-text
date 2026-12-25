@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_back, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 果冻一样的细胞：半透明，边缘亮，lobe 是往外鼓的伪足方向
 uniform vec3 col : source_color = vec3(0.78, 0.93, 0.31);
 uniform vec3 deep : source_color = vec3(0.24, 0.45, 0.16);
@@ -25,7 +26,7 @@ void fragment() {
 	float spec = smoothstep(0.965, 0.972, l) + 0.35 * smoothstep(0.955, 0.962, dot(normalize(wn), normalize(vec3(-0.85, 0.30, 0.42))));
 	c = mix(c, vec3(1.15), clamp(spec, 0.0, 1.0));
 	vec3 q = floor(lp * 7.0); // 里面的小颗粒
-	float g = step(0.86, fract(sin(dot(q, vec3(12.9, 78.2, 37.7))) * 43758.5)) * 0.07;
+	float g = step(0.86, rnd3(q)) * 0.07;
 	c -= g * (1.0 - f);
 	ALBEDO = mix(c, vec3(1.35, 1.14, 1.02), flash);
 	ALPHA = clamp(mix(0.50, 0.94, smoothstep(0.25, 0.80, f)) + spec + flash, 0.0, 1.0) * fade;

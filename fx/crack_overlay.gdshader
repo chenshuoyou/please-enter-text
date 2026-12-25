@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
+#include "res://fx/rand.gdshaderinc"
 
 // 通用 3D 局部空间受损叠加着色器：
 // pattern_mode = 0: Voronoi 裂纹（木头沿木纹拉伸 / 布料内侧露棉絮 / 电器机身深色细裂纹）
@@ -32,7 +33,7 @@ varying vec3 v_local_pos;
 varying vec3 v_local_normal;
 
 float hash31(vec3 p) {
-	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453123);
+	return rnd3(p);
 }
 
 vec3 hash33(vec3 p) {
@@ -41,7 +42,7 @@ vec3 hash33(vec3 p) {
 		dot(p, vec3(269.5, 183.3, 246.1)),
 		dot(p, vec3(113.5, 271.9, 124.6))
 	);
-	return fract(sin(q) * 43758.5453123);
+	return vec3(rnd2(q.xy), rnd2(q.yz + 7.0), rnd2(q.zx + 19.0));
 }
 
 float noise3d(vec3 p) {

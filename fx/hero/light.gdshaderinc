@@ -1,3 +1,4 @@
+#include "res://fx/rand.gdshaderinc"
 // 主角特效的公共画法：漫画的分层平涂。pal 从外到里 = 墨线 深 主 次 亮 芯，主角自带颜色，不跟世界走。
 // mode 只管边缘质感：0 普通 1 硬边 2 黑白网点世界里打点 3 粉笔蜡笔的毛边
 uniform int mode = 0;
@@ -5,7 +6,7 @@ uniform float seed = 0.0;
 uniform vec3 pal[6] : source_color;
 uniform float glow = 1.15;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);

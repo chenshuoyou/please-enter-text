@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, depth_draw_always, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 主角武器：偏写实的三渲二。UV.x 里存着材质号：0 哑光 1 金属 2 发光 3 木头 4 缠布；颜色在顶点色里
 uniform float bias = 0.0;
 uniform float alpha = 1.0;
@@ -8,7 +9,7 @@ uniform vec3 glow : source_color = vec3(1.0, 0.30, 0.20);
 uniform float heat = 1.0;      // 发光有多亮，挥的时候顶上去
 varying vec3 op;
 varying float vm;
-float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float hash(vec3 p) { return rnd3(p); }
 float noise(vec3 p) {
 	vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	float a = mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y);

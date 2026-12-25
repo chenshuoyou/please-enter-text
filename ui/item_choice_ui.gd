@@ -459,17 +459,23 @@ func _build_skill_replace_overlay() -> void:
 	_replace_desc_label.add_theme_color_override(&"font_color", P5Theme.CREAM)
 	vbox.add_child(_replace_desc_label)
 
-	_replace_btn_f = _make_replace_btn(font, "[1 / F] 替换 F 槽", P5Theme.RED)
+	_replace_btn_f = _make_replace_btn(font, _slot_text(0), P5Theme.RED)
 	_replace_btn_f.pressed.connect(choose_skill_replace.bind(0))
 	vbox.add_child(_replace_btn_f)
 
-	_replace_btn_c = _make_replace_btn(font, "[2 / C] 替换 C 槽", P5Theme.RED)
+	_replace_btn_c = _make_replace_btn(font, _slot_text(1), P5Theme.RED)
 	_replace_btn_c.pressed.connect(choose_skill_replace.bind(1))
 	vbox.add_child(_replace_btn_c)
 
-	_replace_btn_cancel = _make_replace_btn(font, "[3 / Esc] 放弃（保留原招式）", Color(0.24, 0.22, 0.24))
+	_replace_btn_cancel = _make_replace_btn(font, "放弃（保留原招式）" if Keys.touch else "[3 / Esc] 放弃（保留原招式）", Color(0.24, 0.22, 0.24))
 	_replace_btn_cancel.pressed.connect(choose_skill_replace.bind(-1))
 	vbox.add_child(_replace_btn_cancel)
+
+
+func _slot_text(i: int) -> String:
+	if Keys.touch:
+		return "换掉招式%s" % ["一", "二"][i]
+	return ["[1 / F] 替换 F 槽", "[2 / C] 替换 C 槽"][i]
 
 
 func _make_replace_btn(font: Font, label_text: String, bg_col: Color) -> Button:
@@ -478,7 +484,7 @@ func _make_replace_btn(font: Font, label_text: String, bg_col: Color) -> Button:
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.text = label_text
-	btn.custom_minimum_size = Vector2(0.0, 44.0)
+	btn.custom_minimum_size = Vector2(0.0, 56.0 if Keys.touch else 44.0) # 手指要按得准
 	btn.add_theme_font_override(&"font", font)
 	btn.add_theme_font_size_override(&"font_size", 18)
 	btn.add_theme_color_override(&"font_color", P5Theme.WHITE)
@@ -511,9 +517,9 @@ func _on_skill_replace_requested(new_skill_id: String, current_slots: Array) -> 
 	if _replace_desc_label != null:
 		_replace_desc_label.text = "冷却 %d 秒 · %s" % [new_cd, new_desc]
 	if _replace_btn_f != null:
-		_replace_btn_f.text = "[1 / F] 替换 F 槽（原：%s）" % slot_f
+		_replace_btn_f.text = "%s（原：%s）" % [_slot_text(0), slot_f]
 	if _replace_btn_c != null:
-		_replace_btn_c.text = "[2 / C] 替换 C 槽（原：%s）" % slot_c
+		_replace_btn_c.text = "%s（原：%s）" % [_slot_text(1), slot_c]
 
 	# 关闭底层三选一卡片但保持暂停
 	_finish_closing_immediately(false)

@@ -1,12 +1,13 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 浪过之后地上的泡沫花边：花纹钉在地上不动，离浪越远越细，最后自己断开消失
 uniform float fade = 1.0;
 uniform float ring = 0.0;   // >0：圆形泡沫，值是当前半径
 uniform vec3 foam : source_color = vec3(0.985, 0.955, 0.875);
 uniform vec3 sea : source_color = vec3(0.17, 0.42, 0.66);
 varying vec3 wp;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);

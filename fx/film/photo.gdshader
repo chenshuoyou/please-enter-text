@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_always, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 刚拍下来的照片：先是一片白，再显影成负片，再翻成正片；最后从一角烧没
 uniform sampler2D shot : source_color, filter_linear, repeat_disable;
 uniform float dev = 0.0;  // 0 全白 1 显影完
@@ -8,7 +9,7 @@ uniform float seed = 0.0;
 uniform vec3 pale : source_color = vec3(0.937, 0.910, 0.824);
 uniform vec3 dark : source_color = vec3(0.078, 0.094, 0.110);
 float bayer(vec2 p) { ivec2 i = ivec2(mod(p, 4.0)); int m[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5}; return (float(m[i.y * 4 + i.x]) + 0.5) / 16.0; }
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);

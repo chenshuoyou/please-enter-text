@@ -1,6 +1,6 @@
 extends Node
 ## 手机触屏自动试：假手指推摇杆、按按钮，看角色有没有照做，顺手截图。
-## 跑法：res://tools/touch_try.tscn -- --touch --stage --world=real --god [--shot=文件夹]
+## 跑法：res://tools/touch_try.tscn -- --touch --stage --world=real --god [--shot=文件夹]；再加 --pull 就改测拖着放招和选画
 
 var _w: Node
 var _p: Player
@@ -18,7 +18,7 @@ func _go() -> void:
 	reparent(get_tree().root)
 	get_tree().current_scene = null # 不然换场景会把自己也删掉
 	get_tree().change_scene_to_file("res://title/title.tscn")
-	get_tree().create_timer(70.0, true, false, true).timeout.connect(func() -> void: get_tree().quit(9))
+	get_tree().create_timer(110.0, true, false, true).timeout.connect(func() -> void: get_tree().quit(9))
 	if OS.get_cmdline_user_args().has("--title"): # 只看主界面在手机屏幕上的样子
 		await _wait(20.0) # 先放引擎标志，后台还在读主场景，太早退出会冒一串读不到图的假报错
 		_shot("主界面")
@@ -29,18 +29,29 @@ func _go() -> void:
 		_w = get_tree().current_scene
 		if _w != null and _w.get("player") is Player:
 			break
-	await _wait(4.5)
-	if get_tree().paused: # 头一次玩会问生日，按返回跳过
-		_shot("0_开头弹窗")
-		await _press(get_viewport().get_visible_rect().size * 0.5 + Vector2(0, 152)) # 稍后再说
-		await _wait(4.0)
-		_ask("手指能点菜单", not get_tree().paused)
+	# 头一次玩会问生日，接着发开局的命运牌，都点掉才算开始
+	var flow: Array[Node] = get_tree().root.find_children("*", "StageFlow", true, false)
+	for i: int in range(24):
+		await _wait(1.0)
+		if not get_tree().paused and (flow.is_empty() or not (flow[0].get("_fate_due") or flow[0].get("_fate_open"))):
+			break
+		if get_tree().paused:
+			_shot("0_开头弹窗")
+			await _wait(1.5)
+			var ask: bool = get_tree().root.find_children("*", "Button", true, false).any(func(n: Node) -> bool: return (n as Button).text == "稍后再说" and (n as Button).is_visible_in_tree())
+			await _press(get_viewport().get_visible_rect().size * 0.5 + Vector2(0, 152 if ask else 0))
+	_ask("手指能点菜单", not get_tree().paused)
 	_p = _w.get("player")
 	var pad: CanvasLayer = Keys.pad
 	_ask("按钮层出来了", pad != null and pad.visible)
 	_shot("1_站着")
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	print("[触屏] 画面 %s" % vp)
+	if OS.get_cmdline_user_args().has("--pull"): # 拖着放招和选画单独跑，跟别的项分两边同时测
+		await _pulls(vp)
+		await _pick(vp)
+		_end()
+		return
 	# 摇杆
 	var a: Vector3 = _p.global_position
 	_tap(0, Vector2(240, 430), true)
@@ -88,6 +99,7 @@ func _go() -> void:
 	_ask("招式一放出来了", _p.get_skill_runner().get_cooldown_remaining(0) > 0.0 or _p.get_skill_runner().is_skill_active())
 	_shot("6_放招")
 	await _wait(3.0)
+	await _clear()
 	# 开车
 	var car: Breakable = null
 	for c: Node in get_tree().get_nodes_in_group(&"breakables"):
@@ -113,7 +125,9 @@ func _go() -> void:
 		_shot("9_选牌")
 		await _press(vp * 0.5 + Vector2(-10, 60))
 		await _wait(2.5)
-		_ask("手指能选牌", not get_tree().paused)
+		var swap: bool = get_tree().root.find_children("*", "Button", true, false).any(func(n: Node) -> bool: return (n as Button).text.contains("放弃（") and (n as Button).is_visible_in_tree())
+		_ask("手指能选牌", not get_tree().paused or swap) # 招式满了会接着问换掉哪个
+	await _clear()
 	# 暂停
 	_tap(3, Vector2(vp.x - 44, 212), true)
 	_tap(3, Vector2(vp.x - 44, 212), false)
@@ -122,9 +136,108 @@ func _go() -> void:
 	_shot("9_暂停")
 	Keys.press_esc()
 	await _wait(0.6)
+	_shot("9_返回")
 	_ask("返回键回到游戏", not get_tree().paused and pad.visible)
+	_end()
+
+
+func _end() -> void:
 	print("[触屏] 完，坏 %d 项" % _bad)
 	get_tree().quit(1 if _bad > 0 else 0)
+
+
+## 按住招式往外拖：地上画范围，松手朝那边放；拖到叉上不放；点一下还是自动瞄
+func _pulls(vp: Vector2) -> void:
+	var at: Vector2 = vp - Vector2(226, 336)
+	var sr: SkillRunner = _p.get_skill_runner()
+	for sid: String in ["roar", "palm取消", "palm", "atata", "slam", "falcon", "fadeaway", "dunk", "kick", "dimension_slash"]:
+		var quit: bool = sid.ends_with("取消")
+		sid = sid.trim_suffix("取消")
+		RunState.build.skill_slots = [sid, "slam"] as Array[String]
+		RunState.build.skills_changed.emit()
+		for i: int in range(60): # 等上一招放完
+			if not sr.is_skill_active():
+				break
+			await _wait(0.1)
+		await _clear()
+		sr.set("_cooldowns", [0.0, 0.0] as Array[float])
+		_tap(1, at, true)
+		for k: int in range(1, 5):
+			_drag(1, at + Vector2(-26, -7) * k)
+			await _wait(0.03)
+		await _wait(0.15)
+		_ask("%s 拖着还没放" % sid, not sr.is_skill_active() and sr.get_cooldown_remaining(0) <= 0.0)
+		_shot("拖_%s" % sid)
+		if quit: # 拖到叉上
+			_drag(1, Vector2(vp.x - 150, 104))
+			await _wait(0.1)
+			_shot("拖_取消")
+			_tap(1, Vector2(vp.x - 150, 104), false)
+			await _wait(0.3)
+			_ask("拖到叉上松手不放", sr.get_cooldown_remaining(0) <= 0.0 and not Keys.held.has("skill1"))
+			continue
+		_tap(1, at + Vector2(-104, -28), false)
+		await _wait(0.07)
+		_ask("%s 松手朝左放" % sid, sr.get_cooldown_remaining(0) > 0.0 and (_p.get_aim_dir().x < -0.9 or sid == "dimension_slash"))
+		await _wait(0.25)
+		_shot("放_%s" % sid)
+	for i: int in range(60):
+		if not sr.is_skill_active():
+			break
+		await _wait(0.1)
+	await _wait(0.6)
+	await _clear()
+	_ask("放完恢复自动瞄准", not Keys.pad.call("is_aimed") and not Keys.held.has("skill1"))
+	sr.set("_cooldowns", [0.0, 0.0] as Array[float])
+	_tap(1, at, true) # 点得飞快，按下松开在同一帧
+	_tap(1, at, false)
+	await _wait(0.2)
+	_ask("点得飞快也放得出来", sr.get_cooldown_remaining(0) > 0.0)
+	await _wait(2.5)
+	await _clear()
+
+
+## 放招砸东西会升级，弹出来的牌点掉
+func _clear() -> void:
+	for i: int in range(6):
+		if not get_tree().paused:
+			return
+		await _wait(1.8)
+		_shot("弹窗%d" % i)
+		var no: Array[Node] = get_tree().root.find_children("*", "Button", true, false).filter(func(n: Node) -> bool: return (n as Button).text.contains("放弃（") and (n as Button).is_visible_in_tree())
+		await _press(get_viewport().get_visible_rect().size * 0.5 if no.is_empty() else (no[0] as Button).get_global_rect().get_center())
+		await _wait(1.6)
+
+
+## 选画：左手还按着摇杆，右手点画中间的空当
+func _pick(vp: Vector2) -> void:
+	for far: bool in [false, true]:
+		var got: Array = []
+		var lay := CanvasLayer.new()
+		lay.layer = 50
+		get_tree().root.add_child(lay)
+		_tap(0, Vector2(240, 430), true)
+		await _wait(0.2)
+		get_tree().paused = true
+		var pp := StageHud.PickPanel.new()
+		lay.add_child(pp)
+		pp.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var offers: Array[Dictionary] = []
+		for w: String in ["ink", "film"]:
+			offers.append({"world": w, "cursed": false, "kind": "fight", "reward": "card"})
+		pp.setup(offers, func(o: Dictionary) -> void: got.append(o["world"]))
+		await _wait(1.0)
+		_shot("选画")
+		var to := Vector2(vp.x * 0.5 + (190.0 if not far else 20.0), 300.0 if not far else vp.y - 60.0)
+		_tap(2, to, true)
+		await _wait(0.1)
+		_tap(2, to, false)
+		await _wait(1.2)
+		_ask("选画%s" % ("点两幅中间偏下的空当也算" if far else "，左手没离开摇杆也点得中"), got == ["film"])
+		_tap(0, Vector2(240, 430), false)
+		lay.queue_free()
+		get_tree().paused = false
+		await _wait(0.4)
 
 
 func _ask(what: String, ok: bool) -> void:

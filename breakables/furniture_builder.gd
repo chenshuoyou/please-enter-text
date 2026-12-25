@@ -5,6 +5,7 @@ extends RefCounted
 
 const _TV_SHADER_CODE: String = """
 shader_type spatial;
+#include "res://fx/rand.gdshaderinc"
 
 uniform vec4 screen_color : source_color = vec4(0.29, 0.816, 1.0, 1.0);
 uniform vec4 hi_color : source_color = vec4(0.91, 0.984, 1.0, 1.0);
@@ -16,7 +17,7 @@ uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float emission_strength = 1.9;
 
 float hash21(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+	return rnd2(p);
 }
 
 void fragment() {

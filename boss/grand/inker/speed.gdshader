@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 一条速度线：横着飞的黑白线，eyes=1 时中间是一双大特写的眼睛
 uniform vec2 size = vec2(3.0, 20.0);
 uniform float k = 0.0;     // 画到哪（沿长度）
@@ -9,7 +10,7 @@ uniform float glare = 0.0; // 瞪大
 uniform vec3 paper : source_color = vec3(0.99, 0.97, 0.93);
 uniform vec3 ink : source_color = vec3(0.09, 0.07, 0.13);
 uniform vec3 hot : source_color = vec3(1.0, 0.22, 0.40);
-float h(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+float h(float n) { return rnd1(n * 12.9898); }
 void fragment() {
 	vec2 p = vec2((UV.x - 0.5) * size.x, (UV.y - 0.5) * size.y);
 	float row = floor(p.x * 5.0);

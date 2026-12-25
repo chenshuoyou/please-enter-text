@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://fx/rand.gdshaderinc"
 // 界面跟着画风换皮：原来的红、黑、米白三种颜色分别换成这幅画的主色、深色、纸色，
 // 再盖一层这幅画的笔触。图标等别的颜色不动（黑白世界除外，它只剩两种颜色）
 uniform int style = 0;
@@ -8,7 +9,7 @@ uniform vec3 paper : source_color = vec3(0.95, 0.89, 0.74);
 uniform bool has_pattern = false;
 uniform sampler2D pattern : source_color, repeat_enable, filter_linear_mipmap;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);

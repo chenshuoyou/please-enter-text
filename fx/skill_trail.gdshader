@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 火焰拖尾：UV.x 0 尾 1 头，UV.y 横向。三层平涂 + 墨线，边缘是往后飘的火舌
 uniform float life = 1.0; // 1 满 0 没了
 uniform float seed = 0.0;
@@ -8,7 +9,7 @@ uniform vec3 rim_col : source_color = vec3(0.78, 0.05, 0.10);
 uniform vec3 mid_col : source_color = vec3(1.0, 0.52, 0.10);
 uniform vec3 core_col : source_color = vec3(1.0, 0.94, 0.78);
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);

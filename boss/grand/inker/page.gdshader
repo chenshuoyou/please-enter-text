@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 赶稿：擂台变成一页漫画，斜着分成六格；一格一格画满速度线，然后撕掉
 uniform float prog[6];
 uniform float torn[6];
@@ -10,7 +11,7 @@ uniform vec3 ink : source_color = vec3(0.09, 0.07, 0.13);
 uniform vec3 hot : source_color = vec3(1.0, 0.22, 0.40);
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-float h(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+float h(float n) { return rnd1(n * 12.9898); }
 float n1(float x, float s) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h(i + s), h(i + 1.0 + s), f); }
 void fragment() {
 	vec2 p = wp.xz;

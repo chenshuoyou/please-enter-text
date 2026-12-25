@@ -34,7 +34,7 @@ func start(_aim_pos: Vector3, aim_dir: Vector3) -> void:
 		return
 	_punch_dir = get_flat_dir(Vector3.ZERO, aim_dir)
 	_flurry_sec = Tuning.SKILL_ATATA_DURATION
-	_target = find_nearest_enemy(player.global_position, area(Tuning.SKILL_ATATA_RANGE), true)
+	_target = first_enemy(area(Tuning.SKILL_ATATA_RANGE), aim_dir)
 	_has_target = is_instance_valid(_target)
 
 	var parent: Node3D = get_vfx_parent()

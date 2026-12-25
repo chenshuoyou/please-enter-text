@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_always;
+#include "res://fx/rand.gdshaderinc"
 // 奶龙：同一批模型换九种颜色。贴图里的黄皮和白肚皮各自换色，眼睛手脚不动；两档明暗加一块硬高光，像果冻
 uniform sampler2D tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 skin : source_color = vec3(0.98, 0.78, 0.22);
@@ -24,7 +25,7 @@ varying vec4 vclip;
 varying vec3 vhole;
 varying vec3 vo;
 float bayer(vec2 p) { ivec2 i = ivec2(mod(p, 4.0)); int m[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5}; return (float(m[i.y * 4 + i.x]) + 0.5) / 16.0; }
-float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float h3(vec3 p) { return rnd3(p); }
 float n3(vec3 p) {
 	vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z);

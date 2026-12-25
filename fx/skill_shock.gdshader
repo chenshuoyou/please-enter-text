@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 招式冲击波。mode=0 贴地的撕裂环（UV 是方形平面），mode=1 立起来的浪冠（UV.x 绕一圈，UV.y 0 顶 1 底）。
 // 和主角刀光同一套画法：米白亮边、主色、墨线，消失时从内往外撕碎，不做整体变透明。
 
@@ -13,7 +14,7 @@ uniform vec3 main_col : source_color = vec3(0.80, 0.05, 0.12);
 uniform vec3 edge_col : source_color = vec3(1.0, 0.94, 0.80);
 uniform float glow = 1.5;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { return rnd2(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);

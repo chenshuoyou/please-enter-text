@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 一笔毛笔字：起笔饱满，越往后越干（飞白），head 从 0 走到 1 就是写出来
 uniform vec3 col : source_color = vec3(0.055, 0.06, 0.085);
 uniform vec3 hot : source_color = vec3(1.0, 0.98, 0.90);
@@ -9,7 +10,7 @@ uniform float burst = 0.0;  // 1 = 整笔翻白（收刀那一下）
 uniform float ratio = 6.0;  // 长是宽的几倍
 uniform float seed = 0.0;
 uniform float dry = 0.62;
-float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h(vec2 p) { return rnd2(p); }
 float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
 void fragment() {
 	float u = UV.x; float v = UV.y * 2.0 - 1.0;

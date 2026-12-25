@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 贴地的几种图形。mode：0 带缺口的圈  1 表盘（只有指针指的那一格安全）  2 圈外全是危险  3 被擦白的一块地  4 棋盘格（一半格子危险）  5 投票：两半场  6 只剩一块岛没被擦
 uniform int mode = 0;
 uniform vec3 col : source_color = vec3(1.0, 0.35, 0.24);
@@ -16,7 +17,7 @@ uniform vec2 half_box = vec2(4.0);
 varying vec2 p;
 void vertex() { p = VERTEX.xz; }
 float wrap_a(float a) { return abs(mod(a + 3.14159265, 6.2831853) - 3.14159265); }
-float h1(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+float h1(vec2 q) { return rnd2(q); }
 void fragment() {
 	float d = length(p);
 	float a = atan(p.x, p.y);

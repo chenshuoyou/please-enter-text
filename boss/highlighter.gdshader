@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled;
+#include "res://fx/rand.gdshaderinc"
 // 荧光笔划过的一道：从头刷到尾，边缘毛糙、中间有笔头拖出来的细丝，颜色叠在地上还看得见地面
 uniform float progress = 0.0;   // 刷到哪了
 uniform float alpha = 0.0;
@@ -7,7 +8,7 @@ uniform float seed = 0.0;
 uniform float len = 13.0;
 uniform vec3 col : source_color = vec3(1.0, 0.86, 0.16);
 uniform vec3 edge : source_color = vec3(0.86, 0.52, 0.05);
-float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h(vec2 p) { return rnd2(p); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 void fragment() {
 	float x = abs(UV.x - 0.5) * 2.0;

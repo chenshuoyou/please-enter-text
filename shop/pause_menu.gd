@@ -846,7 +846,7 @@ func refresh_status_page() -> void:
 		for opt: Dictionary in all_cards:
 			var tile := _create_card_thumbnail(opt, font)
 			_status_cards_grid.add_child(tile)
-		_show_card_hover_info({"name": "把鼠标移到升级树或卡牌上看说明", "desc": UpgradeTreeView.HINT})
+		_show_card_hover_info({"name": "点一下升级树或卡牌看说明" if Keys.touch else "把鼠标移到升级树或卡牌上看说明", "desc": UpgradeTreeView.HINT})
 
 
 func _create_card_thumbnail(opt: Dictionary, font: Font) -> Button:
