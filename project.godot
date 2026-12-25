@@ -1,0 +1,79 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="请输入文本"
+config/version="0.5.0"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/砸屋 M0-3D"
+run/main_scene="res://title/title.tscn"
+boot_splash/bg_color=Color(0.055, 0.08, 0.11, 1)
+boot_splash/stretch_mode=4
+boot_splash/image="res://title/art/splash.png"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[audio]
+
+driver/mix_rate=48000
+
+[autoload]
+
+Birthday="*res://game/birthday_settings.gd"
+Palette="*res://config/palette.gd"
+Tuning="*res://config/tuning.gd"
+RunState="*res://game/run_state.gd"
+SFX="*res://fx/sfx.gd"
+FX="*res://fx/fx.gd"
+Music="*res://fx/music.gd"
+Investigation="*res://game/investigation.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[importer_defaults]
+
+wav={
+"compress/mode": 0,
+"edit/loop_begin": 0,
+"edit/loop_end": -1,
+"edit/loop_mode": 0,
+"edit/normalize": false,
+"edit/trim": false,
+"force/8_bit": false,
+"force/max_rate": false,
+"force/max_rate_hz": 44100,
+"force/mono": false
+}
+
+[physics]
+
+3d/default_gravity=9.8
+
+[shader_globals]
+
+hero_at={
+"type": "vec3",
+"value": Vector3(0, -999, 0)
+}
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="forward_plus"
+
+[navigation]
+
+3d/default_cell_size=0.15
+3d/default_cell_height=0.1

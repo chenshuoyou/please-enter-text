@@ -1,0 +1,15 @@
+# Godot 自动生成
+.godot/
+/android/
+*.tmp
+
+# 本机用的启动脚本（写死了本机路径），别人直接用 Godot 打开 project.godot
+/*.bat
+/legacy_2d/
+
+# 开发时的截图、过程记录
+/_shots/
+/*.jpg
+/*.jpg.import
+/docs/*
+!/docs/licenses/

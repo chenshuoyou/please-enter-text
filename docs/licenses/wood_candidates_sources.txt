@@ -1,0 +1,4 @@
+木头碎裂候选音效来源（2026-12-15 下载，原文件在 D:/ai/claude_work/zawu_assets/sfx_dl2）
+- OpenGameArt「35 wooden cracks/hits/destructions」(independent.nu ljudbank)，CC0：https://opengameart.org/content/35-wooden-crackshitsdestructions
+- Mixkit 免费音效（Mixkit Sound Effects Free License，明确允许用于电子游戏，不可单独再分发）：https://mixkit.co/license/
+  2182 Wood hard hit / 2943 Tree branch brake / 3141 Small wood plank pile drop / 3208 Breaking apart
