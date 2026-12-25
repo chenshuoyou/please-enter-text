@@ -117,8 +117,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		Keys.press_esc()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
-		_mouse_i = -1
-		_drop_all()
+		_drop_all() # _mouse_i 不能动：系统那边没清，清了两边就对不上，右手又点不中了
 
 
 func _busy() -> bool:

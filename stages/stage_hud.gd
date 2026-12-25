@@ -415,6 +415,7 @@ class PickPanel extends Control:
 	var _done: Callable
 	var head: String = ""
 	var _hover: int = -1
+	var _want: int = -1 # 手机上点早了先记着，能选了就选它
 	var _t: float = 0.0
 	var _chosen: int = -1
 	var _ct: float = 0.0
@@ -448,6 +449,8 @@ class PickPanel extends Control:
 		return -1
 
 	func pick(i: int) -> void:
+		if _t < 0.5 and _t > 0.2 and Keys.touch:
+			_want = i
 		if _chosen >= 0 or _t < 0.5 or i < 0 or i >= _offers.size():
 			return
 		_chosen = i
@@ -470,7 +473,11 @@ class PickPanel extends Control:
 			get_viewport().set_input_as_handled()
 
 	func _process(delta: float) -> void:
+		delta = minf(delta / maxf(Engine.time_scale, 0.01), 0.1) # 按真实时间走：打完 Boss 那会儿是慢动作，跟着变慢的话，牌摆好了也点不动
 		_t += delta
+		if _want >= 0 and _t >= 0.5:
+			pick(_want)
+			_want = -1
 		for i: int in range(3):
 			_lift[i] = move_toward(_lift[i], 1.0 if i == _hover else 0.0, delta * 6.0)
 		if _chosen >= 0:

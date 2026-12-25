@@ -137,7 +137,8 @@ func _go() -> void:
 	Keys.press_esc()
 	await _wait(0.6)
 	_shot("9_返回")
-	_ask("返回键回到游戏", not get_tree().paused and pad.visible)
+	var lv: bool = get_tree().root.find_children("*", "ItemChoiceUI", true, false).any(func(n: Node) -> bool: return n.get("visible"))
+	_ask("返回键回到游戏", lv or (not get_tree().paused and pad.visible)) # 正好升级弹牌也算回来了
 	_end()
 
 
@@ -150,7 +151,11 @@ func _end() -> void:
 func _pulls(vp: Vector2) -> void:
 	var at: Vector2 = vp - Vector2(226, 336)
 	var sr: SkillRunner = _p.get_skill_runner()
-	for sid: String in ["roar", "palm取消", "palm", "atata", "slam", "falcon", "fadeaway", "dunk", "kick", "dimension_slash"]:
+	var todo: Array[String] = ["roar", "palm取消", "palm", "atata", "slam", "falcon", "fadeaway", "dunk", "kick", "dimension_slash"]
+	var again: int = 3
+	while not todo.is_empty():
+		var sid: String = todo.pop_front()
+		var full: String = sid
 		var quit: bool = sid.ends_with("取消")
 		sid = sid.trim_suffix("取消")
 		RunState.build.skill_slots = [sid, "slam"] as Array[String]
@@ -166,6 +171,11 @@ func _pulls(vp: Vector2) -> void:
 			_drag(1, at + Vector2(-26, -7) * k)
 			await _wait(0.03)
 		await _wait(0.15)
+		if get_tree().paused and again > 0: # 正好升级弹牌，拖到一半被打断是对的；点掉牌重来
+			again -= 1
+			_tap(1, at, false)
+			todo.push_front(full)
+			continue
 		_ask("%s 拖着还没放" % sid, not sr.is_skill_active() and sr.get_cooldown_remaining(0) <= 0.0)
 		_shot("拖_%s" % sid)
 		if quit: # 拖到叉上
@@ -176,8 +186,13 @@ func _pulls(vp: Vector2) -> void:
 			await _wait(0.3)
 			_ask("拖到叉上松手不放", sr.get_cooldown_remaining(0) <= 0.0 and not Keys.held.has("skill1"))
 			continue
+		var cut: bool = get_tree().paused
 		_tap(1, at + Vector2(-104, -28), false)
 		await _wait(0.07)
+		if cut and again > 0:
+			again -= 1
+			todo.push_front(full)
+			continue
 		_ask("%s 松手朝左放" % sid, sr.get_cooldown_remaining(0) > 0.0 and (_p.get_aim_dir().x < -0.9 or sid == "dimension_slash"))
 		await _wait(0.25)
 		_shot("放_%s" % sid)
@@ -211,13 +226,16 @@ func _clear() -> void:
 
 ## 选画：左手还按着摇杆，右手点画中间的空当
 func _pick(vp: Vector2) -> void:
-	for far: bool in [false, true]:
+	for kase: int in range(5):
+		var far: bool = kase == 1
 		var got: Array = []
 		var lay := CanvasLayer.new()
 		lay.layer = 50
 		get_tree().root.add_child(lay)
 		_tap(0, Vector2(240, 430), true)
 		await _wait(0.2)
+		if kase == 2: # 手指还按着，窗口闪了一下焦点（来了条通知之类）
+			Keys.pad.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 		get_tree().paused = true
 		var pp := StageHud.PickPanel.new()
 		lay.add_child(pp)
@@ -226,16 +244,19 @@ func _pick(vp: Vector2) -> void:
 		for w: String in ["ink", "film"]:
 			offers.append({"world": w, "cursed": false, "kind": "fight", "reward": "card"})
 		pp.setup(offers, func(o: Dictionary) -> void: got.append(o["world"]))
-		await _wait(1.0)
+		if kase == 3: # 打完 Boss 的慢动作还没过去
+			FX.set_time_scale_override(true, 0.1)
+		await _wait(0.32 if kase == 4 else 1.0)
 		_shot("选画")
 		var to := Vector2(vp.x * 0.5 + (190.0 if not far else 20.0), 300.0 if not far else vp.y - 60.0)
 		_tap(2, to, true)
 		await _wait(0.1)
 		_tap(2, to, false)
 		await _wait(1.2)
-		_ask("选画%s" % ("点两幅中间偏下的空当也算" if far else "，左手没离开摇杆也点得中"), got == ["film"])
+		_ask("选画%s" % ["，左手没离开摇杆也点得中", "点两幅中间偏下的空当也算", "，中途闪了下焦点也点得中", "，慢动作里也点得中", "，画刚落下来就点也算"][kase], got == ["film"])
 		_tap(0, Vector2(240, 430), false)
 		lay.queue_free()
+		FX.force_restore_time_scale()
 		get_tree().paused = false
 		await _wait(0.4)
 
@@ -243,6 +264,11 @@ func _pick(vp: Vector2) -> void:
 func _ask(what: String, ok: bool) -> void:
 	if not ok: _bad += 1
 	print("[触屏] %s %s" % ["好" if ok else "坏", what])
+	if not ok and is_instance_valid(_p):
+		var sr: SkillRunner = _p.get_skill_runner()
+		var ui: Array = get_tree().root.find_children("*", "ItemChoiceUI", true, false).map(func(n: Node) -> Array: return [n.get("visible"), n.get("_replace_open"), n.get("_stage_3d").get("_mode") if n.get("_stage_3d") != null else -1])
+		print("[触屏] 当时：暂停=%s 选牌界面=%s 冷却=%.1f 放招中=%s 能放=%s 朝向=%s 被抓=%s 麻=%.2f 晕=%.2f 按着=%s 拖着放=%s 摸鼠标=%s" % [get_tree().paused, ui, sr.get_cooldown_remaining(0), sr.is_skill_active(), sr.can_cast_slot(0), _p.get_aim_dir(), _p.get("_is_caught"), _p.get("_paralyze_timer"), _p.get("_wall_stun_timer"), Keys.held, Keys.pad.call("is_aimed"), Keys.pad.get("_mouse_i")])
+		_shot("坏_%s" % what)
 
 
 func _wait(s: float) -> void:

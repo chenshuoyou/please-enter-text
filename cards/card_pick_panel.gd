@@ -17,6 +17,7 @@ var _sub: String = ""
 var _skip: String = ""
 var _done: Callable
 var _t: float = 0.0
+var _want: int = -99 # 手机上点早了先记着，能选了就选它
 var _hover: int = -1
 var _chosen: int = -99
 var _ct: float = 0.0
@@ -52,6 +53,8 @@ func _skip_rect() -> Rect2:
 
 
 func pick(i: int) -> void:
+	if _chosen == -99 and _t < 0.7 and _t > 0.25 and Keys.touch and i < _cards.size():
+		_want = i
 	if _chosen != -99 or _t < 0.7 or i < -1 or i >= _cards.size() or (i == -1 and _skip.is_empty()):
 		return
 	_chosen = i
@@ -92,8 +95,13 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	delta = minf(delta / maxf(Engine.time_scale, 0.01), 0.1) # 按真实时间走：打完 Boss 那会儿是慢动作，跟着变慢的话，牌摆好了也点不动
 	var before: float = _t
 	_t += delta
+	if _want != -99 and _t >= 0.7:
+		var w: int = _want
+		_want = -99
+		pick(w)
 	for i: int in range(_cards.size()):
 		var flip_at: float = 0.32 + 0.13 * i
 		if before < flip_at and _t >= flip_at:
