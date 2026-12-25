@@ -9,7 +9,7 @@ const MAIL := "chenshuoyou58@gmail.com" # 留空就不显示邮箱
 const GITHUB := "https://github.com/chenshuoyou/please-enter-text" # 项目主页，留空就说还没传
 const LETTER: Array[String] = ["这是我的邮箱", "玩的时候遇到问题，可以写信告诉我。", "有什么想法，也欢迎跟我说！"]
 
-const DONE_TITLE := "第六个试玩版 · 小修"
+const DONE_TITLE := "手机小修版"
 const DONE: Array[String] = [
 	"手机上大招不再一片红",
 	"招式按住能拖方向放",

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="请输入文本"
-config/version="0.6.0"
+config/version="0.6.1"
 config/icon="res://config/android/icon_192.png"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/砸屋 M0-3D"
