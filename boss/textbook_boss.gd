@@ -295,7 +295,7 @@ func take_damage(amount: int, hit_dir: Vector3, hit_pos: Vector3, source_label: 
 	var floor_hp: int = maxi(0, demo_hp_floor)
 	hp = maxi(floor_hp, hp - real_dmg)
 	HitFeel.boss_hit(self, [_sprite], _sprite, Tuning.TEXTBOOK_VISUAL_HEIGHT, hit_dir, hit_pos - hit_dir * 0.7, is_heavy)
-	SFX.boss_hurt("课本", real_dmg, is_heavy, "wood_hit" if not is_heavy else "metal_hit")
+	SFX.boss_hurt("课本", real_dmg, is_heavy)
 	var pop_txt: String = "-%d" % real_dmg if source_label.is_empty() else "%s -%d" % [source_label, real_dmg]
 	FX.spawn_popup(global_position + Vector3(0.0, Tuning.TEXTBOOK_VISUAL_HEIGHT + 0.3, 0.0), pop_txt, is_heavy, TextbookAttacks.GOLD if is_heavy else Color.WHITE)
 	hp_changed.emit(hp, max_hp)

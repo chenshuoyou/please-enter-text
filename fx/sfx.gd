@@ -15,8 +15,7 @@ func _ready() -> void:
 	_synthesize_all()
 	_load_recorded_overrides()
 	_load_boss_sounds()
-	_keep_old()
-	set_fresh(want_fresh())
+	_load_fresh()
 
 
 func _build_pool() -> void:
@@ -60,97 +59,60 @@ func _synthesize_all() -> void:
 
 func _synthesize_now() -> void:
 	var builders: Dictionary = {
-		"whoosh": _gen_whoosh,
-		"glass_hit": _gen_glass_hit,
-		"glass_break": _gen_glass_break,
-		"wood_hit": _gen_wood_hit,
-		"wood_break": _gen_wood_break,
-		"metal_hit": _gen_metal_hit,
-		"metal_break": _gen_metal_break,
-		"cloth_hit": _gen_cloth_hit,
-		"cloth_break": _gen_cloth_break,
-		"electric_hit": _gen_electric_hit,
-		"electric_break": _gen_electric_break,
-		"siren": _gen_siren,
-		"dog_bark": _gen_dog_bark,
-		"taser": _gen_taser,
-		"player_hurt": _gen_player_hurt,
-		"police_hit": _gen_police_hit,
-		"caught_thud": _gen_caught_thud,
-		"dash_whoosh": _gen_dash_whoosh,
-		"dash_bonk": _gen_dash_bonk,
-		"wall_plaster_hit": _gen_wall_plaster_hit,
-		"wall_plaster_break": _gen_wall_plaster_break,
-		"wall_brick_hit": _gen_wall_brick_hit,
-		"wall_brick_break": _gen_wall_brick_break,
-		"car_alarm": _gen_car_alarm,
-		"police_arrive": _gen_police_arrive,
-		"bomb_explode": _gen_bomb_explode,
-		"car_explode": _gen_car_explode,
-		"bomb_beep": _gen_bomb_beep,
-		"bomb_bounce": _gen_bomb_bounce,
-		"bomb_throw": _gen_bomb_throw,
-		"bomb_jump_whoosh": _gen_bomb_jump_whoosh,
-		"air_wind": _gen_air_wind,
-		"land_thud": _gen_land_thud,
-		"car_fire": _gen_car_fire,
-		"bomb_pickup": _gen_bomb_pickup,
-		"shard_pickup": _gen_shard_pickup,
-		"card_slot_full": _gen_card_slot_full,
-		"card_flip": _gen_card_flip,
-		"card_shatter": _gen_card_shatter,
-		"card_gold": _gen_card_gold,
-		"card_reversed": _gen_card_reversed,
-		"item_popup": _gen_item_popup,
-		"item_select": _gen_item_select,
-		"cicada_escape": _gen_cicada_escape,
-		"gunshot": _gen_gunshot,
-		"bullet_whiz": _gen_bullet_whiz,
-		"parry_clang": _gen_parry_clang,
-		"parry_perfect": _gen_parry_perfect,
-		"shield_block": _gen_shield_block,
-		"tank_cannon": _gen_tank_cannon,
-		"heli_rotor": _gen_heli_rotor,
-		"wall_concrete_hit": _gen_wall_concrete_hit,
-		"wall_concrete_break": _gen_wall_concrete_break,
-		"building_creak": _gen_building_creak,
-		"building_collapse": _gen_building_collapse,
-		"stamp_slam": _gen_stamp_slam,
-		"breaking_news": _gen_breaking_news,
-		"worker_yelp": _gen_worker_yelp,
-		"construction_hammer": _gen_construction_hammer,
-		"sledge_slam": _gen_sledge_slam,
-		"chainsaw_buzz": _gen_chainsaw_buzz,
-		"katana_slash": _gen_katana_slash,
-		"flail_whirl": _gen_flail_whirl,
-		"pan_clang": _gen_pan_clang,
-		"beat_kick": _gen_beat_kick,
-		"beat_hat": _gen_beat_hat,
-		"nailgun_pop": _gen_nailgun_pop,
-		"shotgun_blast": _gen_shotgun_blast,
-		"rocket_launch": _gen_rocket_launch,
-		"flame_whoosh": _gen_flame_whoosh,
-		"chair_throw": _gen_chair_throw,
-		"fish_slap": _gen_fish_slap,
-		"fish_crit": _gen_fish_crit,
-		"weapon_evolve": _gen_weapon_evolve,
-		"enemy_windup": _gen_enemy_windup,
-		"perfect_dodge": _gen_perfect_dodge,
-		"net_charge": _gen_net_charge,
-		"net_hit": _gen_net_hit,
-		"molotov_throw": _gen_molotov_throw,
-		"muscle_dog_roar": _gen_muscle_dog_roar,
-		"maodie_hiss": _gen_maodie_hiss,
-		"maodie_claw": _gen_maodie_claw,
-		"maodie_roar": _gen_maodie_roar,
-		"moto_rev": _gen_moto_rev,
-		"sniper_shot": _gen_sniper_shot,
-		"defuse_ok": _gen_defuse_ok,
-		"ram_crash": _gen_ram_crash,
+		"whoosh": [0, _gen_whoosh],
+		"wood_hit": [3, _gen_wood_hit],
+		"wood_break": [4, _gen_wood_break],
+		"cloth_hit": [7, _gen_cloth_hit],
+		"cloth_break": [8, _gen_cloth_break],
+		"taser": [13, _gen_taser],
+		"police_hit": [15, _gen_police_hit],
+		"caught_thud": [16, _gen_caught_thud],
+		"wall_plaster_hit": [19, _gen_wall_plaster_hit],
+		"wall_brick_hit": [21, _gen_wall_brick_hit],
+		"wall_brick_break": [22, _gen_wall_brick_break],
+		"car_alarm": [23, _gen_car_alarm],
+		"police_arrive": [24, _gen_police_arrive],
+		"bomb_beep": [27, _gen_bomb_beep],
+		"bomb_throw": [29, _gen_bomb_throw],
+		"bomb_jump_whoosh": [30, _gen_bomb_jump_whoosh],
+		"air_wind": [31, _gen_air_wind],
+		"car_fire": [33, _gen_car_fire],
+		"bomb_pickup": [34, _gen_bomb_pickup],
+		"card_shatter": [38, _gen_card_shatter],
+		"card_reversed": [40, _gen_card_reversed],
+		"item_select": [42, _gen_item_select],
+		"cicada_escape": [43, _gen_cicada_escape],
+		"bullet_whiz": [45, _gen_bullet_whiz],
+		"parry_perfect": [47, _gen_parry_perfect],
+		"tank_cannon": [49, _gen_tank_cannon],
+		"heli_rotor": [50, _gen_heli_rotor],
+		"wall_concrete_hit": [51, _gen_wall_concrete_hit],
+		"building_creak": [53, _gen_building_creak],
+		"breaking_news": [56, _gen_breaking_news],
+		"worker_yelp": [57, _gen_worker_yelp],
+		"construction_hammer": [58, _gen_construction_hammer],
+		"chainsaw_buzz": [60, _gen_chainsaw_buzz],
+		"beat_kick": [64, _gen_beat_kick],
+		"beat_hat": [65, _gen_beat_hat],
+		"nailgun_pop": [66, _gen_nailgun_pop],
+		"shotgun_blast": [67, _gen_shotgun_blast],
+		"chair_throw": [70, _gen_chair_throw],
+		"fish_crit": [72, _gen_fish_crit],
+		"weapon_evolve": [73, _gen_weapon_evolve],
+		"enemy_windup": [74, _gen_enemy_windup],
+		"net_charge": [76, _gen_net_charge],
+		"net_hit": [77, _gen_net_hit],
+		"molotov_throw": [78, _gen_molotov_throw],
+		"muscle_dog_roar": [79, _gen_muscle_dog_roar],
+		"maodie_hiss": [80, _gen_maodie_hiss],
+		"maodie_claw": [81, _gen_maodie_claw],
+		"maodie_roar": [82, _gen_maodie_roar],
+		"sniper_shot": [84, _gen_sniper_shot],
+		"defuse_ok": [85, _gen_defuse_ok],
 	}
-	var base_seed: int = 4201
-	for key: String in builders.keys():
-		var fn: Callable = builders[key]
+	for key: String in builders: # 前面的数字是种子的次序，改了声音就变
+		var base_seed: int = 4201 + 997 * int(builders[key][0])
+		var fn: Callable = builders[key][1]
 		var variants: Array[AudioStreamWAV] = []
 		for v: int in range(Tuning.SFX_VARIANTS):
 			var rng := RandomNumberGenerator.new()
@@ -158,7 +120,6 @@ func _synthesize_now() -> void:
 			var samples: PackedFloat32Array = fn.call(rng)
 			variants.append(_samples_to_wav(samples))
 		_sounds[key] = variants
-		base_seed += 997
 
 
 # 真实录音覆盖：同名 key 的合成音会被这里的录音替换（多个文件随机取一个变体）
@@ -192,27 +153,12 @@ func _load_recorded_overrides() -> void:
 
 
 # --- Boss 自己的声音（材料是本机模型出的，低频和瞬态是合成的；做法见 claude_work/uptree/sfxgen）---
-const BOSS_SFX: Dictionary = { # 名字 → 有几个变体（uptree/sfxgen/reg.py 自动写的）
-	"apple_fall": 3, "apple_splat": 2, "arm_sweep": 3, "ball_slam": 4, "bird_flap": 3, "blade_click": 2, "blade_hush": 1,
-	"blade_line": 4, "block_drop": 4, "card_slide": 3, "cat_huh": 2, "cat_laser": 2, "cat_paw": 4, "chalk_boom": 3,
-	"chalk_draw": 3, "chalk_ok": 1, "crayon_scribble": 3, "crayon_stroke": 3, "dog_bite": 3, "eraser_rub": 3, "flood_rise": 2,
-	"giant_growl": 3, "giant_pant": 2, "giant_roar": 2, "giant_windup": 2, "gravity": 2, "lamp_ding": 3, "landslide": 2,
-	"laser_rainbow": 2, "light_off": 1, "light_on": 1, "mountain_step": 3, "page_crumple": 2, "page_split": 3, "paper_rip_big": 2,
-	"paper_slam": 4, "rock_rise": 2, "shadow_slap": 4, "stamp_big": 3, "stone_hop": 4, "stone_split": 3, "sword_crash": 3,
-	"sword_grow": 2, "tape_rewind": 2, "tiny_squeak": 1, "wax_fill": 3, "whistle": 1,
-}
-const KIT_SFX: Dictionary = { # 新一批 Boss 的专属声音（爽感合成版，uptree/sfxgen/juice_set.py 出的）；kit_new 没开就继续借老声音
-	"bubble_pop": 3, "glass_press": 3, "ink_splash": 3, "neon_boom": 2, "neon_on": 3, "neon_surge": 1, "neon_whoosh": 3,
-	"page_rip": 3, "page_turn": 2, "slime_flat": 3, "slime_hit": 3, "slime_pop": 3, "slime_split": 3, "slime_whip": 3,
-	"word_shout": 3, "word_slam": 3, "zap": 3, "zoom_hit": 3,
-}
-var kit_new: bool = false
+const BOSS_SFX: Dictionary = {"blade_hush": 1, "giant_pant": 2, "giant_windup": 2}
 const DUCK: Dictionary = { # 大动静响的时候音乐让一让：[压几 dB, 压多久]
 	"giant_roar": [8.0, 1.5], "paper_rip_big": [7.0, 0.7], "sword_crash": [6.0, 0.35], "page_split": [5.0, 0.3],
 	"paper_slam": [4.0, 0.15], "chalk_boom": [4.0, 0.2], "stone_split": [3.0, 0.1], "cat_paw": [3.0, 0.08], "gravity": [4.0, 0.6],
 	"mountain_step": [4.0, 0.15], "stamp_big": [5.0, 0.25], "shadow_slap": [3.0, 0.1], "light_off": [9.0, 1.0],
 }
-var grand_new: bool = false # 大魔王用不用新声音
 var _last_pick: Dictionary = {}
 var _amp: AudioEffectAmplify = null
 var _burst: Dictionary = {} # 同名声音挤在一起时用：[上次什么时候放的, 挤了几个]
@@ -230,28 +176,29 @@ func _load_boss_sounds() -> void:
 				variants.append(load(path))
 		if not variants.is_empty():
 			_sounds[key] = variants
-	var kit_dir: String = "kit"
-	for arg: String in OS.get_cmdline_user_args(): # 试听用：--kit-sfx 是甲版，--kit-sfx=b 乙版，--kit-sfx=c 丙版
-		if arg.begins_with("--kit-sfx"):
-			kit_new = true
-			kit_dir = "kit_" + arg.get_slice("=", 1) if arg.contains("=") else "kit"
-	if kit_new:
-		for key: String in KIT_SFX:
-			var kit: Array = []
-			for i: int in range(int(KIT_SFX[key])):
-				var at: String = "res://audio/sfx/%s/%s_%d.wav" % [kit_dir, key, i + 1]
-				if ResourceLoader.exists(at):
-					kit.append(load(at))
-			if not kit.is_empty():
-				_sounds[key] = kit
-	if "--new-sfx" in OS.get_cmdline_user_args():
-		grand_new = true
-	elif "--old-sfx" in OS.get_cmdline_user_args():
-		grand_new = false
 
 
-# --- 新版音效（子智能体写的合成音，uptree/sfxgen 出的）：设置里能来回切，默认还是原版 ---
+# --- 主要音效（子智能体写的合成音，uptree/sfxgen 出的）。2026-12-26 旧版和切换开关都删了，只有这一套 ---
+## 名字 → 有几个变体。名单写死，不在启动时翻文件夹：少一个会报错，不会悄悄没声音
 const FRESH_DIR := "res://audio/sfx/fresh/"
+const FRESH: Dictionary = {
+	"alarm": 2, "apple_fall": 3, "apple_splat": 2, "arm_sweep": 3, "atk_blade": 4, "atk_blunt": 4, "atk_crit": 3, "atk_heavy": 3, "ball_slam": 4,
+	"bird_flap": 3, "blade_click": 2, "blade_line": 4, "block_drop": 4, "bomb_bounce": 3, "bomb_explode": 3, "bubble_pop": 3, "building_collapse": 2,
+	"can_drop": 3, "car_explode": 2, "card_flip": 3, "card_gold": 3, "card_slide": 3, "card_slot_full": 3, "cat_huh": 2, "cat_laser": 2, "cat_paw": 4,
+	"chalk_boom": 3, "chalk_draw": 3, "chalk_ok": 1, "clock_ring": 3, "clock_tick": 3, "crayon_scribble": 3, "crayon_stroke": 3, "dash_bonk": 3,
+	"dash_whoosh": 3, "dog_bark": 2, "dog_bite": 3, "electric_break": 3, "electric_hit": 3, "eraser_rub": 3, "fish_slap": 3, "flail_whirl": 2,
+	"flame_whoosh": 3, "flip": 3, "flood_rise": 2, "giant_growl": 3, "giant_roar": 2, "glass_break": 3, "glass_hit": 3, "glass_press": 3, "gravity": 2,
+	"gunshot": 3, "heat_pop": 3, "hypno": 2, "ink_splash": 3, "item_popup": 3, "katana_slash": 3, "lamp_ding": 3, "land_thud": 3, "landslide": 2,
+	"laser_rainbow": 2, "light_off": 1, "light_on": 1, "mat_film": 4, "mat_jelly": 4, "mat_metal": 4, "mat_neon": 4, "mat_paper": 4, "mat_soft": 4,
+	"mat_stone": 4, "mat_water": 4, "metal_break": 3, "metal_hit": 3, "missile_boom": 3, "missile_go": 3, "moto_rev": 3, "mountain_step": 3,
+	"msg_mute": 2, "msg_pop": 3, "neon_boom": 2, "neon_on": 3, "neon_surge": 1, "neon_whoosh": 3, "page_crumple": 2, "page_rip": 3, "page_split": 3,
+	"page_turn": 2, "pan_clang": 3, "paper_rip_big": 2, "paper_slam": 4, "parry_clang": 3, "perfect_dodge": 3, "player_hurt": 3, "print_press": 3,
+	"print_roll": 3, "ram_crash": 3, "ripple": 3, "rock_rise": 2, "rocket_launch": 3, "scan": 2, "shadow_slap": 4, "shard_pickup": 3, "shield_block": 3,
+	"siren": 2, "sledge_slam": 3, "slime_flat": 3, "slime_hit": 3, "slime_pop": 3, "slime_split": 3, "slime_whip": 3, "snipe": 3, "soda_spray": 3,
+	"stamp_big": 3, "stamp_slam": 3, "stone_hop": 4, "stone_split": 3, "sword_crash": 3, "sword_grow": 2, "tape_pull": 3, "tape_rewind": 2,
+	"tiny_squeak": 1, "top_spin": 2, "vanish": 3, "wall_concrete_break": 3, "wall_plaster_break": 3, "wax_fill": 3, "whistle": 1, "word_shout": 3,
+	"word_slam": 3, "zap": 3, "zoom_hit": 3,
+}
 ## 材料：打在谁身上就是什么声音；没写的按皮肉算
 const MAT_OF: Dictionary = {
 	"石膏大卫": "stone", "波普女王": "paper", "墨龙": "water", "格子巨人": "stone", "疯月亮": "stone", "莲池夫人": "water",
@@ -260,49 +207,15 @@ const MAT_OF: Dictionary = {
 	"闹钟怪": "metal", "贩卖机": "metal", "群主": "neon", "橡皮大王": "jelly", "大魔王": "paper", "课本": "paper",
 }
 const BLADES: Array[String] = ["katana", "chainsaw", "scythe", "sword", "axe"]
-const FRESH_DB: float = 1.8 # 新版整体录得轻一点，补齐到和原版一样响
-var fresh: bool = false
-var _old: Dictionary = {}
-var _new: Dictionary = {}
-
-
-static func want_fresh() -> bool:
-	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.has("--fresh-sfx"):
-		return true
-	if args.has("--old-sfx"):
-		return false
-	if not GameSettings.loaded:
-		GameSettings.load_settings()
-	return GameSettings.fresh_sfx
-
-
-func _keep_old() -> void:
-	_old = _sounds.duplicate()
-
-
-## 换成新版 / 换回原版：新版里没有的名字照旧用原来的
-func set_fresh(on: bool) -> void:
-	if on == fresh:
-		return
-	fresh = on
-	if on and _new.is_empty():
-		_load_fresh()
-	_sounds = _old.duplicate()
-	if on:
-		_sounds.merge(_new, true)
-	grand_new = on or OS.get_cmdline_user_args().has("--new-sfx")
+const FRESH_DB: float = 1.8 # 这一套整体录得轻一点，补齐到和其他声音一样响
 
 
 func _load_fresh() -> void:
-	for file: String in ResourceLoader.list_directory(FRESH_DIR):
-		if not file.ends_with(".wav"):
-			continue
-		var key: String = file.get_basename()
-		key = key.substr(0, key.rfind("_"))
-		if not _new.has(key):
-			_new[key] = []
-		(_new[key] as Array).append(load(FRESH_DIR + file))
+	for key: String in FRESH:
+		var list: Array = []
+		for i: int in range(int(FRESH[key])):
+			list.append(load("%s%s_%d.wav" % [FRESH_DIR, key, i + 1]))
+		_sounds[key] = list
 
 
 # === 打击声的轻重：和画面用同一套分级（HitFeel 的 轻 / 中 / 重 / 打死）===
@@ -350,12 +263,9 @@ func _boss_tier(dmg: int, crit: bool) -> int:
 	return 0 if k < 0.6 else 1
 
 
-## Boss 挨打。原版：放原来那一声；新版：武器一层 + 材料一层，打石头像石头、打纸像纸。两版都分轻重
-func boss_hurt(who: String, dmg: int, crit: bool, old: String = "police_hit", vol: float = 0.5) -> void:
+## Boss 挨打：武器一层 + 材料一层，打石头像石头、打纸像纸，分轻重
+func boss_hurt(who: String, dmg: int, crit: bool) -> void:
 	var tier: int = _boss_tier(dmg, crit)
-	if not fresh:
-		hit(old, tier, vol)
-		return
 	hit("mat_" + String(MAT_OF.get(who, "soft")), tier, 0.0)
 	var me: Node = get_tree().get_first_node_in_group(&"player")
 	var arm: String = String(me.call("get_active_melee_weapon_id")) if is_instance_valid(me) and me.has_method("get_active_melee_weapon_id") else ""
@@ -384,11 +294,12 @@ func _crowd(sound_name: String) -> float:
 	return INF if n > 3 else BURST_CUT * n
 
 
-## 大魔王专用：开了新声音就放 id，没开就放原来借的那个
+## 大魔王专用：有自己的声音就放 id，没有就放借来的那个；id 留空 = 这里不用出声
 func grand(id: String, vol: float, pitch: float, old: String, old_vol: float = 0.0, old_pitch: float = -1.0) -> void:
-	if grand_new and (id == "" or _sounds.has(id)):
-		if id != "":
-			play(id, vol, pitch)
+	if id == "":
+		return
+	if _sounds.has(id):
+		play(id, vol, pitch)
 	elif old != "":
 		play(old, old_vol, old_pitch)
 
@@ -434,7 +345,7 @@ func play(sound_name: String, volume_offset_db: float = 0.0, pitch_override: flo
 		player.pitch_scale = pitch_override
 	else:
 		player.pitch_scale = _rng.randf_range(1.0 - Tuning.SFX_PITCH_VARIATION, 1.0 + Tuning.SFX_PITCH_VARIATION)
-	player.volume_db = Tuning.SFX_MASTER_VOLUME_DB + volume_offset_db - cut + (FRESH_DB if fresh and _new.has(sound_name) else 0.0)
+	player.volume_db = Tuning.SFX_MASTER_VOLUME_DB + volume_offset_db - cut + (FRESH_DB if FRESH.has(sound_name) else 0.0)
 	player.play()
 
 
@@ -499,56 +410,6 @@ func _gen_whoosh(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_glass_hit(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.18
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var f1: float = rng.randf_range(2600.0, 3200.0)
-	var f2: float = rng.randf_range(4100.0, 5100.0)
-	var prev_n: float = 0.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var noise: float = rng.randf_range(-NZ, NZ)
-		var hp: float = (noise - prev_n) * DF
-		prev_n = noise
-		var click: float = hp * exp(-t * 95.0) * 0.55
-		var ting: float = (sin(TAU * f1 * t) * 0.45 + sin(TAU * f2 * t) * 0.35) * exp(-t * 28.0)
-		out[i] = (click + ting) * 0.75
-	return out
-
-
-func _gen_glass_break(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.48
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	# 随机高音叮的频点与错开起振时间
-	var ding_freqs: Array[float] = []
-	var ding_delays: Array[float] = []
-	var ding_decays: Array[float] = []
-	for k: int in range(7):
-		ding_freqs.append(rng.randf_range(2400.0, 6200.0))
-		ding_delays.append(rng.randf_range(0.0, 0.14))
-		ding_decays.append(rng.randf_range(14.0, 26.0))
-	var prev_n: float = 0.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var noise: float = rng.randf_range(-NZ, NZ)
-		var hp: float = (noise - prev_n) * DF
-		prev_n = noise
-		var shatter: float = hp * exp(-t * 14.0) * 0.65
-		var dings: float = 0.0
-		for k: int in range(ding_freqs.size()):
-			var dt: float = t - ding_delays[k]
-			if dt >= 0.0:
-				dings += sin(TAU * ding_freqs[k] * dt) * exp(-dt * ding_decays[k]) * 0.20
-		out[i] = (shatter + dings) * 0.85
-	return out
-
-
 func _gen_wood_hit(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
 	var dur: float = 0.20
@@ -595,52 +456,6 @@ func _gen_wood_break(rng: RandomNumberGenerator) -> PackedFloat32Array:
 				var snap: float = (lp * 1.1 + sin(TAU * f_wood * dt) * 0.45) * exp(-dt * 42.0)
 				cracks += snap * 0.55
 		out[i] = (thud + cracks) * 0.88
-	return out
-
-
-func _gen_metal_hit(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.42
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	# 非整数倍泛音叠加产生金属"当"声与回响
-	var base: float = rng.randf_range(340.0, 410.0)
-	var ratios: Array[float] = [1.0, 1.618, 2.57, 3.89, 5.43]
-	var amps: Array[float] = [0.45, 0.36, 0.28, 0.20, 0.14]
-	var decays: Array[float] = [8.5, 11.0, 14.5, 19.0, 25.0]
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var ring: float = 0.0
-		for k: int in range(ratios.size()):
-			ring += sin(TAU * base * ratios[k] * t) * amps[k] * exp(-t * decays[k])
-		var impact: float = rng.randf_range(-NZ, NZ) * exp(-t * 120.0) * 0.55
-		out[i] = (ring + impact) * 0.78
-	return out
-
-
-func _gen_metal_break(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.60
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var base: float = rng.randf_range(210.0, 260.0)
-	var ratios: Array[float] = [1.0, 1.54, 2.38, 3.71, 5.19, 6.84]
-	var amps: Array[float] = [0.50, 0.40, 0.30, 0.24, 0.18, 0.12]
-	var decays: Array[float] = [5.5, 7.2, 9.5, 13.0, 17.5, 22.0]
-	var rattle_delay: float = rng.randf_range(0.11, 0.17)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var ring: float = 0.0
-		for k: int in range(ratios.size()):
-			ring += sin(TAU * base * ratios[k] * t) * amps[k] * exp(-t * decays[k])
-		var crash: float = rng.randf_range(-NZ, NZ) * exp(-t * 36.0) * 0.55
-		var rattle: float = 0.0
-		if t > rattle_delay:
-			var dt: float = t - rattle_delay
-			rattle = sin(TAU * base * 3.1 * dt) * exp(-dt * 24.0) * 0.28
-		out[i] = (ring + crash + rattle) * 0.80
 	return out
 
 
@@ -694,105 +509,6 @@ func _gen_cloth_break(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_electric_hit(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.22
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var buzz_freq: float = rng.randf_range(105.0, 135.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		# 电流方波/锯齿感滋啦 + 高频噼啪
-		var saw: float = fmod(t * buzz_freq, 1.0) * 2.0 - 1.0
-		var crackle: float = 0.0
-		if rng.randf() < 0.10106:
-			crackle = rng.randf_range(-NZ, NZ)
-		var env: float = exp(-t * 16.0)
-		var mod: float = 0.6 + 0.4 * sin(TAU * 42.0 * t)
-		out[i] = (saw * 0.45 + crackle * 0.75) * env * mod * 0.80
-	return out
-
-
-func _gen_electric_break(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.46
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	# 显像管"啵"（快速下扫共鸣正弦）+ 电流滋啦爆发
-	var pop_phase: float = 0.0
-	var pop_start: float = rng.randf_range(780.0, 960.0)
-	var pop_end: float = rng.randf_range(75.0, 105.0)
-	var buzz_freq: float = rng.randf_range(110.0, 145.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var pop_f: float = lerpf(pop_start, pop_end, clampf(t / 0.11, 0.0, 1.0))
-		pop_phase += TAU * pop_f / sr
-		var pop: float = sin(pop_phase) * exp(-t * 18.0) * 0.85
-		var saw: float = fmod(t * buzz_freq, 1.0) * 2.0 - 1.0
-		var crackle: float = rng.randf_range(-NZ, NZ) if rng.randf() < 0.13781 else 0.0
-		var zap_env: float = exp(-t * 8.0) * (0.55 + 0.45 * sin(TAU * 36.0 * t))
-		var zap: float = (saw * 0.35 + crackle * 0.65) * zap_env
-		out[i] = (pop + zap) * 0.82
-	return out
-
-
-func _gen_siren(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 两音交替警笛，持续 3 秒
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 3.0
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var f_low: float = rng.randf_range(640.0, 680.0)
-	var f_high: float = rng.randf_range(870.0, 920.0)
-	var phase: float = 0.0
-	var cur_freq: float = f_low
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var step_idx: int = int(floorf(t / 0.36))
-		var target_f: float = f_high if (step_idx % 2 == 0) else f_low
-		cur_freq = lerpf(cur_freq, target_f, 0.00553)
-		phase += TAU * cur_freq / sr
-		var fade_in: float = clampf(t / 0.12, 0.0, 1.0)
-		var fade_out: float = clampf((dur - t) / 0.35, 0.0, 1.0)
-		var env: float = fade_in * fade_out
-		var wave: float = sin(phase) * 0.65 + sin(phase * 2.0) * 0.18 + sin(phase * 3.0) * 0.08
-		out[i] = wave * env * 0.42
-	return out
-
-
-func _gen_dog_bark(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 短促两声汪汪叫（下滑共鸣音 + 低吼噪声）
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.36
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var bark_starts: Array[float] = [0.0, rng.randf_range(0.15, 0.19)]
-	var f0: float = rng.randf_range(410.0, 470.0)
-	var f1: float = rng.randf_range(185.0, 225.0)
-	var lp: float = 0.0
-	var phase: float = 0.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.12379 * (noise - lp)
-		var sum_s: float = 0.0
-		for bs: float in bark_starts:
-			var dt: float = t - bs
-			if dt >= 0.0 and dt < 0.13:
-				var p: float = dt / 0.13
-				var freq: float = lerpf(f0, f1, p * p)
-				phase += TAU * freq / sr
-				var env: float = sin(p * PI) * exp(-dt * 8.0)
-				var tone: float = sin(phase) * 0.6 + sin(phase * 2.1) * 0.3 + lp * 0.45
-				sum_s += tone * env
-		out[i] = sum_s * 0.85
-	return out
-
-
 func _gen_taser(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 电棍“滋”声：高频电流弧光 + 125Hz 锯齿嗡鸣
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -814,31 +530,6 @@ func _gen_taser(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		var arc: float = hp * (1.2 if rng.randf() < 0.16078 else 0.35)
 		var mod: float = 0.65 + 0.35 * sin(TAU * 54.0 * t)
 		out[i] = (saw * 0.38 + sq * 0.22 + arc * 0.65) * env * mod * 0.78
-	return out
-
-
-func _gen_player_hurt(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 玩家受伤的闷哼 + 钝击声
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.22
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var f_start: float = rng.randf_range(195.0, 225.0)
-	var f_end: float = rng.randf_range(102.0, 122.0)
-	var phase: float = 0.0
-	var lp: float = 0.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var p: float = t / dur
-		var freq: float = lerpf(f_start, f_end, clampf(p * 1.2, 0.0, 1.0))
-		phase += TAU * freq / sr
-		var env: float = clampf(t / 0.012, 0.0, 1.0) * exp(-t * 14.0)
-		var grunt: float = (sin(phase) * 0.68 + sin(phase * 2.0) * 0.22) * env
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.07697 * (noise - lp)
-		var thud: float = lp * exp(-t * 36.0) * 0.95
-		out[i] = (grunt + thud) * 0.88
 	return out
 
 
@@ -895,63 +586,6 @@ func _gen_caught_thud(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_dash_whoosh(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 冲撞破风“呼！”：低频气浪 + 宽带扫频风声
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.24
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var lp: float = 0.0
-	var hp_prev_in: float = 0.0
-	var hp_prev_out: float = 0.0
-	var phase: float = 0.0
-	var f_cut_start: float = rng.randf_range(1150.0, 1450.0)
-	var f_cut_end: float = rng.randf_range(220.0, 310.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var p: float = t / dur
-		var env: float = pow(clampf(p / 0.16, 0.0, 1.0), 0.7) * pow(1.0 - p, 1.15)
-		var noise: float = rng.randf_range(-NZ, NZ)
-		var hp: float = 0.94297 * (hp_prev_out + noise - hp_prev_in)
-		hp_prev_in = noise
-		hp_prev_out = hp
-		var fc: float = lerpf(f_cut_start, f_cut_end, p)
-		var alpha: float = clampf((TAU * fc) / (sr + TAU * fc), 0.01, 0.95)
-		lp += alpha * (hp - lp)
-		var sub_f: float = lerpf(160.0, 58.0, p)
-		phase += TAU * sub_f / sr
-		var puff: float = sin(phase) * exp(-t * 18.0) * 0.42
-		out[i] = (lp * 1.15 + puff) * env * 0.92
-	return out
-
-
-func _gen_dash_bonk(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 撞砖墙没撞穿的喜剧感闷响“咚！”
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.30
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var boing_phase: float = 0.0
-	var lp: float = 0.0
-	var f0: float = rng.randf_range(145.0, 175.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var f_thud: float = lerpf(f0, 48.0, clampf(t / 0.10, 0.0, 1.0))
-		phase += TAU * f_thud / sr
-		var thud: float = sin(phase) * exp(-t * 16.0) * 0.85
-		var f_boing: float = 210.0 + sin(t * 42.0) * 35.0
-		boing_phase += TAU * f_boing / sr
-		var boing: float = sin(boing_phase) * exp(-t * 12.0) * 0.32
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.09743 * (noise - lp)
-		var slap: float = lp * exp(-t * 42.0) * 0.85
-		out[i] = (thud + boing + slap) * 0.92
-	return out
-
-
 func _gen_wall_plaster_hit(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 石膏板空心闷响
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -971,33 +605,6 @@ func _gen_wall_plaster_hit(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		lp += 0.16236 * (noise - lp)
 		var grit: float = lp * exp(-t * 38.0) * 0.65
 		out[i] = (hollow + grit) * 0.86
-	return out
-
-
-func _gen_wall_plaster_break(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 石膏板一撞就穿的脆裂崩塌 + 粉尘沙沙声
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.44
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var lp: float = 0.0
-	var snaps: Array[float] = [0.0, rng.randf_range(0.03, 0.06), rng.randf_range(0.08, 0.13)]
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var freq: float = lerpf(138.0, 44.0, clampf(t / 0.14, 0.0, 1.0))
-		phase += TAU * freq / sr
-		var boom: float = sin(phase) * exp(-t * 12.0) * 0.78
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.19716 * (noise - lp)
-		var crack_sum: float = 0.0
-		for st: float in snaps:
-			var dt: float = t - st
-			if dt >= 0.0:
-				crack_sum += lp * exp(-dt * 28.0) * 0.65
-		var dust: float = noise * exp(-t * 7.5) * 0.26
-		out[i] = (boom + crack_sum + dust) * 0.90
 	return out
 
 
@@ -1101,88 +708,6 @@ func _gen_police_arrive(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_bomb_explode(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 厚重爆炸声：超低频轰鸣 + 冲击波气浪 + 噼啪碎响 + 浑厚尾音
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 1.05
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var sub_phase: float = 0.0
-	var punch_phase: float = 0.0
-	var lp_rumble: float = 0.0
-	var lp_mid: float = 0.0
-	var prev_n: float = 0.0
-	var crackles: Array[float] = []
-	for _k: int in range(10):
-		crackles.append(rng.randf_range(0.04, 0.58))
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		# 1. 低频下扫主轰鸣（115Hz -> 24Hz）
-		var f_sub: float = lerpf(115.0, 24.0, clampf(t / 0.32, 0.0, 1.0))
-		sub_phase += TAU * f_sub / sr
-		var boom: float = (sin(sub_phase) * 0.95 + sin(sub_phase * 2.0) * 0.25) * exp(-t * 3.6)
-		# 2. 起爆瞬时重击（0~0.08s）
-		var f_punch: float = lerpf(240.0, 48.0, clampf(t / 0.06, 0.0, 1.0))
-		punch_phase += TAU * f_punch / sr
-		var punch: float = sin(punch_phase) * exp(-t * 24.0) * 0.85
-		# 3. 滚滚低频轰隆尾音 + 中频气浪噪声
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp_rumble += 0.02093 * (noise - lp_rumble)
-		lp_mid += 0.10786 * (noise - lp_mid)
-		var rumble: float = lp_rumble * 2.4 * exp(-t * 2.6)
-		var blast_air: float = lp_mid * 1.15 * exp(-t * 7.2)
-		# 4. 噼啪碎块迸裂声
-		var hp: float = (noise - prev_n) * DF
-		prev_n = noise
-		var crack_sum: float = 0.0
-		for ct: float in crackles:
-			var dt: float = t - ct
-			if dt >= 0.0 and dt < 0.045:
-				crack_sum += hp * exp(-dt * 75.0) * 0.55
-		var raw: float = boom * 0.95 + punch + rumble + blast_air + crack_sum
-		out[i] = tanh(raw * 1.25) * 0.96
-	return out
-
-
-func _gen_car_explode(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 汽车大爆炸：更低沉、更持久、带金属撕裂与玻璃爆碎感
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 1.50
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var sub_phase: float = 0.0
-	var lp_deep: float = 0.0
-	var lp_mid: float = 0.0
-	var prev_n: float = 0.0
-	var metal_base: float = rng.randf_range(190.0, 240.0)
-	var crackles: Array[float] = []
-	for _k: int in range(14):
-		crackles.append(rng.randf_range(0.03, 0.85))
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var f_sub: float = lerpf(88.0, 18.0, clampf(t / 0.45, 0.0, 1.0))
-		sub_phase += TAU * f_sub / sr
-		var boom: float = (sin(sub_phase) * 1.05 + sin(sub_phase * 1.5) * 0.35) * exp(-t * 2.3)
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp_deep += 0.01623 * (noise - lp_deep)
-		lp_mid += 0.08713 * (noise - lp_mid)
-		var rumble: float = lp_deep * 2.9 * exp(-t * 1.75)
-		var roar: float = lp_mid * 1.25 * exp(-t * 4.5)
-		var metal_crunch: float = (sin(TAU * metal_base * t) * 0.30 + sin(TAU * metal_base * 2.43 * t) * 0.22) * exp(-t * 9.0)
-		var hp: float = (noise - prev_n) * DF
-		prev_n = noise
-		var crack_sum: float = 0.0
-		for ct: float in crackles:
-			var dt: float = t - ct
-			if dt >= 0.0 and dt < 0.055:
-				crack_sum += hp * exp(-dt * 60.0) * 0.58
-		var raw: float = boom + rumble + roar + metal_crunch + crack_sum
-		out[i] = tanh(raw * 1.35) * 0.98
-	return out
-
-
 func _gen_bomb_beep(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 炸弹引信电子滴滴声（短促清脆，调用端随引信逼近提高 pitch）
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -1196,29 +721,6 @@ func _gen_bomb_beep(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		var env: float = clampf(t / 0.005, 0.0, 1.0) * clampf((dur - t) / 0.015, 0.0, 1.0)
 		var tone: float = sin(TAU * f0 * t) * 0.72 + sin(TAU * f0 * 2.0 * t) * 0.18
 		out[i] = tone * env * 0.45
-	return out
-
-
-func _gen_bomb_bounce(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 炸弹铁球落地“咚”的一声
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.12
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var f0: float = rng.randf_range(148.0, 172.0)
-	var f1: float = rng.randf_range(54.0, 68.0)
-	var lp: float = 0.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var freq: float = lerpf(f0, f1, clampf(t / 0.055, 0.0, 1.0))
-		phase += TAU * freq / sr
-		var thud: float = sin(phase) * exp(-t * 32.0) * 0.85
-		var clink: float = sin(TAU * 620.0 * t) * exp(-t * 58.0) * 0.22
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.11845 * (noise - lp)
-		out[i] = (thud + clink + lp * exp(-t * 65.0) * 0.5) * 0.82
 	return out
 
 
@@ -1296,29 +798,6 @@ func _gen_air_wind(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_land_thud(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 炸弹跳落地砸地厚重“咚！”
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.38
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var lp: float = 0.0
-	var f0: float = rng.randf_range(155.0, 180.0)
-	var f1: float = rng.randf_range(34.0, 44.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var freq: float = lerpf(f0, f1, clampf(t / 0.14, 0.0, 1.0))
-		phase += TAU * freq / sr
-		var boom: float = (sin(phase) * 0.92 + sin(phase * 1.5) * 0.24) * exp(-t * 8.5)
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.10786 * (noise - lp)
-		var grit: float = lp * exp(-t * 24.0) * 0.95
-		out[i] = (boom + grit) * 0.95
-	return out
-
-
 func _gen_car_fire(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 汽车着火冒烟时的噼啪燃烧嘶嘶声
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -1364,72 +843,6 @@ func _gen_bomb_pickup(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_shard_pickup(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 拾取卡牌碎片的清脆水晶叮咚声（配合连续拾取逐级升调）
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.20
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var f0: float = rng.randf_range(760.0, 795.0)
-	var f1: float = f0 * 1.50
-	var f2: float = f0 * 2.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var env: float = clampf(t / 0.005, 0.0, 1.0) * exp(-t * 17.5)
-		var bell: float = sin(TAU * f0 * t) * 0.58 + sin(TAU * f1 * t) * 0.28 + sin(TAU * f2 * t) * 0.14
-		var shimmer: float = sin(TAU * f0 * 3.02 * t) * exp(-t * 36.0) * 0.16
-		out[i] = (bell + shimmer) * env * 0.68
-	return out
-
-
-func _gen_card_slot_full(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 卡槽攒满 6 片时的能量升调共鸣音
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.30
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var freqs: Array[float] = [523.25, 659.25, 783.99, 1046.5]
-	var jitter: float = rng.randf_range(0.99, 1.01)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var s: float = 0.0
-		for k: int in range(freqs.size()):
-			var dt: float = t - float(k) * 0.048
-			if dt >= 0.0:
-				var e: float = clampf(dt / 0.006, 0.0, 1.0) * exp(-dt * 14.0)
-				s += (sin(TAU * freqs[k] * jitter * dt) * 0.42 + sin(TAU * freqs[k] * 2.0 * jitter * dt) * 0.12) * e
-		out[i] = s * 0.72
-	return out
-
-
-func _gen_card_flip(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 3D 塔罗牌翻面：纸牌甩动唰声 + 清亮神秘和弦
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.34
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var lp: float = 0.0
-	var prev_n: float = 0.0
-	var base_f: float = rng.randf_range(575.0, 600.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var noise: float = rng.randf_range(-NZ, NZ)
-		var hp: float = (noise - prev_n) * DF
-		prev_n = noise
-		lp += 0.16236 * (hp - lp)
-		var swish: float = lp * sin(clampf(t / 0.13, 0.0, 1.0) * PI) * 0.45
-		var dt: float = t - 0.06
-		var chime: float = 0.0
-		if dt >= 0.0:
-			var ce: float = clampf(dt / 0.008, 0.0, 1.0) * exp(-dt * 11.0)
-			chime = (sin(TAU * base_f * dt) * 0.50 + sin(TAU * base_f * 1.25 * dt) * 0.34 + sin(TAU * base_f * 1.5 * dt) * 0.26) * ce
-		out[i] = (swish + chime) * 0.78
-	return out
-
-
 func _gen_card_shatter(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 塔罗牌晶化碎裂 + 属性吸收上扬音
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -1458,30 +871,6 @@ func _gen_card_shatter(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_card_gold(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 金卡开牌华丽竖琴琶音 + 闪耀高频星芒
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.95
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var notes: Array[float] = [523.25, 659.25, 783.99, 987.77, 1046.50, 1318.51, 1567.98]
-	var detune: float = rng.randf_range(0.996, 1.004)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var s: float = 0.0
-		for k: int in range(notes.size()):
-			var dt: float = t - float(k) * 0.055
-			if dt >= 0.0:
-				var f: float = notes[k] * detune
-				var env: float = clampf(dt / 0.008, 0.0, 1.0) * exp(-dt * 3.8)
-				s += (sin(TAU * f * dt) * 0.38 + sin(TAU * f * 2.0 * dt) * 0.16 + sin(TAU * f * 3.0 * dt) * 0.06) * env
-		var sub: float = sin(TAU * 261.63 * t) * exp(-t * 2.8) * 0.30
-		var sparkle: float = sin(TAU * 3135.96 * t) * exp(-t * 5.2) * (0.5 + 0.5 * sin(TAU * 16.0 * t)) * 0.14
-		out[i] = (s + sub + sparkle) * 0.62
-	return out
-
-
 func _gen_card_reversed(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 逆位诅咒低沉神秘不协和和弦（三全音降调）
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -1502,29 +891,6 @@ func _gen_card_reversed(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		var env: float = clampf(t / 0.02, 0.0, 1.0) * exp(-t * 3.6)
 		var body: float = sin(phase_a) * 0.55 + sin(phase_b) * 0.42 + sin(phase_a * 2.0) * 0.18
 		out[i] = body * env * 0.72
-	return out
-
-
-func _gen_item_popup(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 三选一道具卷宗弹出：纸张翻页 + 干脆木桌轻敲双音
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.28
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var lp: float = 0.0
-	var f1: float = rng.randf_range(390.0, 415.0)
-	var f2: float = f1 * 1.25
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.12379 * (noise - lp)
-		var rustle: float = lp * exp(-t * 28.0) * 0.45
-		var s: float = sin(TAU * f1 * t) * exp(-t * 20.0) * 0.45
-		var dt2: float = t - 0.08
-		if dt2 >= 0.0:
-			s += sin(TAU * f2 * dt2) * exp(-dt2 * 14.0) * 0.52
-		out[i] = (rustle + s) * 0.75
 	return out
 
 
@@ -1565,28 +931,6 @@ func _gen_cicada_escape(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_gunshot(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 短促干脆枪声：高频爆裂击发 + 短低频枪口冲量
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.16
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var lp: float = 0.0
-	var f0: float = rng.randf_range(290.0, 350.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var freq: float = lerpf(f0, 58.0, clampf(t / 0.045, 0.0, 1.0))
-		phase += TAU * freq / sr
-		var punch: float = sin(phase) * exp(-t * 44.0) * 0.85
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.30706 * (noise - lp)
-		var crack: float = noise * exp(-t * 58.0) * 1.10 + lp * exp(-t * 24.0) * 0.65
-		out[i] = tanh((punch + crack) * 1.25) * 0.86
-	return out
-
-
 func _gen_bullet_whiz(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 子弹高速掠过耳边的“嗖”声（多普勒频移扫频带通）
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -1614,27 +958,6 @@ func _gen_bullet_whiz(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_parry_clang(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 弹反金属“当！”：明亮清脆的钢棒击打回响
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.36
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var base: float = rng.randf_range(760.0, 860.0)
-	var ratios: Array[float] = [1.0, 1.52, 2.31, 3.47, 4.92]
-	var amps: Array[float] = [0.55, 0.42, 0.30, 0.22, 0.14]
-	var decays: Array[float] = [10.0, 13.0, 17.5, 22.0, 28.0]
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var ring: float = 0.0
-		for k: int in range(ratios.size()):
-			ring += sin(TAU * base * ratios[k] * t) * amps[k] * exp(-t * decays[k])
-		var snap: float = rng.randf_range(-NZ, NZ) * exp(-t * 140.0) * 0.65
-		out[i] = tanh((ring + snap) * 1.1) * 0.88
-	return out
-
-
 func _gen_parry_perfect(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 完美弹反高音清脆“叮——！”：穿透力强的晶亮高音泛音 + 金币和声尾音
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -1654,27 +977,6 @@ func _gen_parry_perfect(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		var sub_hit: float = sin(TAU * 420.0 * t) * exp(-t * 32.0) * 0.35
 		var click: float = rng.randf_range(-NZ, NZ) * exp(-t * 180.0) * 0.55
 		out[i] = tanh((ding + sub_hit + click) * 1.15) * 0.90
-	return out
-
-
-func _gen_shield_block(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 防暴盾正面格挡厚重“咚！”：沉闷铁板撞击 + 短促金属震颤
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.28
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var f0: float = rng.randf_range(175.0, 210.0)
-	var metal_f: float = rng.randf_range(440.0, 510.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var f_low: float = lerpf(f0, 58.0, clampf(t / 0.09, 0.0, 1.0))
-		phase += TAU * f_low / sr
-		var thud: float = sin(phase) * exp(-t * 16.0) * 0.90
-		var clang: float = (sin(TAU * metal_f * t) * 0.36 + sin(TAU * metal_f * 1.63 * t) * 0.24) * exp(-t * 22.0)
-		var slap: float = rng.randf_range(-NZ, NZ) * exp(-t * 85.0) * 0.60
-		out[i] = tanh((thud + clang + slap) * 1.15) * 0.90
 	return out
 
 
@@ -1741,29 +1043,6 @@ func _gen_wall_concrete_hit(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_wall_concrete_break(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 混凝土碎裂：沉重断裂爆响 + 钢筋弹崩 + 大石块滚落
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.74
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var lp: float = 0.0
-	var rebar_f: float = rng.randf_range(520.0, 680.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var freq: float = lerpf(118.0, 30.0, clampf(t / 0.22, 0.0, 1.0))
-		phase += TAU * freq / sr
-		var boom: float = sin(phase) * exp(-t * 6.5) * 0.95
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.11845 * (noise - lp)
-		var chunks: float = lp * exp(-t * 4.8) * 0.72
-		var rebar: float = sin(TAU * rebar_f * t) * exp(-t * 14.0) * 0.25
-		out[i] = (boom + chunks + rebar) * 0.92
-	return out
-
-
 func _gen_building_creak(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 倒塌预警 1.2s：低沉木梁/钢筋嘎吱扭曲呻吟声 + 碎屑掉落脆响
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -1792,54 +1071,6 @@ func _gen_building_creak(rng: RandomNumberGenerator) -> PackedFloat32Array:
 			if dt >= 0.0 and dt < 0.07:
 				snap_sum += (noise * 0.6 + sin(TAU * 340.0 * dt) * 0.4) * exp(-dt * 45.0) * 0.45
 		out[i] = (groan * env * 0.72 + lp * env * 0.48 + snap_sum) * 0.90
-	return out
-
-
-func _gen_building_collapse(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 整栋楼倒塌 1.8s：震撼超低频砸地轰隆 + 滚滚瓦砾雪崩 + 多次砸落余震
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 1.85
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var sub_phase: float = 0.0
-	var lp_deep: float = 0.0
-	var lp_mid: float = 0.0
-	var thuds: Array[float] = [0.0, 0.18, 0.36, 0.58, 0.82]
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var f_sub: float = lerpf(92.0, 22.0, clampf(t / 0.55, 0.0, 1.0))
-		sub_phase += TAU * f_sub / sr
-		var sub: float = sin(sub_phase) * exp(-t * 2.1) * 0.95
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp_deep += 0.01858 * (noise - lp_deep)
-		lp_mid += 0.08713 * (noise - lp_mid)
-		var rumble: float = lp_deep * 2.8 * exp(-t * 1.45) + lp_mid * 0.95 * exp(-t * 2.4)
-		var impact_sum: float = 0.0
-		for td: float in thuds:
-			var dt: float = t - td
-			if dt >= 0.0 and dt < 0.28:
-				impact_sum += (sin(TAU * lerpf(130.0, 36.0, clampf(dt / 0.14, 0.0, 1.0)) * dt) * 0.7 + lp_mid * 0.8) * exp(-dt * 9.5) * 0.52
-		out[i] = tanh((sub + rumble + impact_sum) * 1.25) * 0.96
-	return out
-
-
-func _gen_stamp_slam(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# “强拆成功”红色印章重重盖下的“啪咚！”
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.34
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var f0: float = rng.randf_range(160.0, 185.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var freq: float = lerpf(f0, 44.0, clampf(t / 0.09, 0.0, 1.0))
-		phase += TAU * freq / sr
-		var thump: float = sin(phase) * exp(-t * 15.0) * 0.95
-		var slap: float = rng.randf_range(-NZ, NZ) * exp(-t * 70.0) * 0.75
-		out[i] = (thump + slap) * 0.92
 	return out
 
 
@@ -1902,28 +1133,6 @@ func _gen_construction_hammer(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_sledge_slam(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 大锤沉重砸地轰响
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.42
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var lp: float = 0.0
-	var f0: float = rng.randf_range(125.0, 148.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var freq: float = lerpf(f0, 34.0, clampf(t / 0.16, 0.0, 1.0))
-		phase += TAU * freq / sr
-		var boom: float = (sin(phase) * 0.90 + sin(phase * 1.5) * 0.28) * exp(-t * 7.8)
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.10786 * (noise - lp)
-		var crunch: float = lp * exp(-t * 26.0) * 0.95
-		out[i] = (boom + crunch) * 0.94
-	return out
-
-
 func _gen_chainsaw_buzz(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 电锯马达嗡嗡锯齿声（短循环单元）
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -1942,68 +1151,6 @@ func _gen_chainsaw_buzz(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		var grit: float = rng.randf_range(-NZ, NZ) * 0.35
 		var sputter: float = 0.72 + 0.28 * sin(TAU * 26.0 * t)
 		out[i] = (saw_m * 0.45 + saw_c * 0.32 + grit) * env * sputter * 0.62
-	return out
-
-
-func _gen_katana_slash(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 武士刀锐利冷冽刀风 + 金属微鸣
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.18
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var f_ring: float = rng.randf_range(2100.0, 2650.0)
-	var prev_n: float = 0.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var p: float = t / dur
-		var noise: float = rng.randf_range(-NZ, NZ)
-		var hp: float = (noise - prev_n) * DF
-		prev_n = noise
-		var swish: float = hp * sin(p * PI) * pow(1.0 - p, 0.8) * 0.58
-		var shing: float = (sin(TAU * f_ring * t) * 0.35 + sin(TAU * f_ring * 1.48 * t) * 0.22) * exp(-t * 22.0)
-		out[i] = (swish + shing) * 0.82
-	return out
-
-
-func _gen_flail_whirl(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 链枷挥甩破风 + 铁链叮当摩擦
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.24
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var lp: float = 0.0
-	var f_chain: float = rng.randf_range(1250.0, 1600.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var p: float = t / dur
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.12918 * (noise - lp)
-		var whoosh_s: float = lp * sin(p * PI) * 0.72
-		var rattle: float = (sin(TAU * f_chain * t) * 0.30 + sin(TAU * f_chain * 1.67 * t) * 0.20) * (0.5 + 0.5 * sin(TAU * 32.0 * t)) * exp(-t * 9.0)
-		out[i] = (whoosh_s + rattle) * 0.78
-	return out
-
-
-func _gen_pan_clang(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 平底锅极具喜剧感的清脆大声“铛！！”
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.58
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var base: float = rng.randf_range(490.0, 550.0)
-	var ratios: Array[float] = [1.0, 1.49, 2.26, 3.12, 4.45]
-	var amps: Array[float] = [0.58, 0.42, 0.32, 0.22, 0.14]
-	var decays: Array[float] = [4.6, 6.2, 8.8, 12.0, 18.0]
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var ring: float = 0.0
-		for k: int in range(ratios.size()):
-			ring += sin(TAU * base * ratios[k] * t) * amps[k] * exp(-t * decays[k])
-		var slap: float = rng.randf_range(-NZ, NZ) * exp(-t * 95.0) * 0.55
-		out[i] = (ring + slap) * 0.86
 	return out
 
 
@@ -2077,50 +1224,6 @@ func _gen_shotgun_blast(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_rocket_launch(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 火箭筒点火喷射呼啸声
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.44
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var lp: float = 0.0
-	var phase: float = 0.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var p: float = t / dur
-		var noise: float = rng.randf_range(-NZ, NZ)
-		var fc: float = lerpf(980.0, 260.0, p)
-		var alpha: float = clampf((TAU * fc) / (sr + TAU * fc), 0.02, 0.9)
-		lp += alpha * (noise - lp)
-		var env: float = clampf(t / 0.025, 0.0, 1.0) * pow(1.0 - p, 0.85)
-		phase += TAU * lerpf(190.0, 62.0, p) / sr
-		var thump: float = sin(phase) * exp(-t * 18.0) * 0.62
-		out[i] = (lp * 1.15 * env + thump) * 0.85
-	return out
-
-
-func _gen_flame_whoosh(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 喷火器火焰喷射呼呼声
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.20
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var lp1: float = 0.0
-	var lp2: float = 0.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var p: float = t / dur
-		var env: float = sin(p * PI)
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp1 += 0.07697 * (noise - lp1)
-		lp2 += 0.03758 * (lp1 - lp2)
-		var crackle: float = (noise * 0.35) if rng.randf() < 0.03675 else 0.0
-		out[i] = (lp1 * 0.72 + lp2 * 0.95 + crackle) * env * 0.76
-	return out
-
-
 func _gen_chair_throw(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 回旋椅子旋转破风声
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -2136,29 +1239,6 @@ func _gen_chair_throw(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		lp += 0.11845 * (noise - lp)
 		var spin_mod: float = 0.55 + 0.45 * sin(TAU * 18.0 * t)
 		out[i] = lp * sin(p * PI) * spin_mod * 0.80
-	return out
-
-
-func _gen_fish_slap(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 大咸鱼湿润喜剧“啪叽!”一声
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.22
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var lp: float = 0.0
-	var f0: float = rng.randf_range(240.0, 310.0)
-	var f1: float = rng.randf_range(520.0, 680.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.22138 * (noise - lp)
-		var slap: float = lp * exp(-t * 54.0) * 1.05
-		var squelch_f: float = lerpf(f0, f1, clampf(t / 0.08, 0.0, 1.0)) * (1.0 - clampf((t - 0.06) / 0.14, 0.0, 0.65))
-		phase += TAU * squelch_f / sr
-		var wet: float = (sin(phase) * 0.62 + sin(phase * 2.1) * 0.24) * exp(-t * 18.0)
-		out[i] = (slap + wet) * 0.90
 	return out
 
 
@@ -2202,42 +1282,6 @@ func _gen_enemy_windup(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		var env: float = clampf(t / 0.008, 0.0, 1.0) * exp(-t * 24.0)
 		var tone: float = sin(phase) * 0.62 + sin(phase * 1.5) * 0.24
 		out[i] = tone * env * 0.56
-	return out
-
-
-func _gen_perfect_dodge(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 完美闪避专属音效：先 45ms 低频闷响抽空感，再接空灵清脆高音“叮！”（明显区别于弹反金属“当!”）
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.44
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var sub_phase: float = 0.0
-	var lp: float = 0.0
-	var f_ding: float = rng.randf_range(2120.0, 2240.0)
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		# 1. 短促闷响（子弹时间进入抽吸感）
-		var muffle: float = 0.0
-		if t < 0.09:
-			var sub_f: float = lerpf(175.0, 52.0, clampf(t / 0.07, 0.0, 1.0))
-			sub_phase += TAU * sub_f / sr
-			var noise: float = rng.randf_range(-NZ, NZ)
-			lp += 0.02802 * (noise - lp)
-			var m_env: float = clampf(t / 0.006, 0.0, 1.0) * exp(-t * 36.0)
-			muffle = (sin(sub_phase) * 0.78 + lp * 0.65) * m_env
-		# 2. 清脆空灵高音“叮”
-		var ding: float = 0.0
-		var dt: float = t - 0.032
-		if dt >= 0.0:
-			var d_env: float = clampf(dt / 0.004, 0.0, 1.0) * exp(-dt * 8.2)
-			var shimmer: float = 0.88 + 0.12 * sin(TAU * 14.0 * dt)
-			ding = (
-				sin(TAU * f_ding * dt) * 0.56
-				+ sin(TAU * f_ding * 1.5 * dt) * 0.28
-				+ sin(TAU * f_ding * 2.0 * dt) * 0.16
-			) * d_env * shimmer
-		out[i] = (muffle * 0.85 + ding * 0.92) * 0.88
 	return out
 
 
@@ -2425,31 +1469,6 @@ func _gen_maodie_roar(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_moto_rev(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 摩托轰油门声：拉高转速的锯齿双缸轰鸣 + 排气低吼
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.58
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var p1: float = 0.0
-	var p2: float = 0.0
-	var lp: float = 0.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var u: float = t / dur
-		var rpm_f: float = lerpf(62.0, 185.0, clampf(u * 1.15, 0.0, 1.0)) + sin(TAU * 18.0 * t) * 8.0
-		p1 += TAU * rpm_f / sr
-		p2 += TAU * (rpm_f * 2.0) / sr
-		var saw1: float = fmod(p1 / PI, 2.0) - 1.0
-		var saw2: float = sin(p2)
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.12379 * (noise - lp)
-		var env: float = clampf(t / 0.04, 0.0, 1.0) * (1.0 - clampf((t - dur + 0.10) / 0.10, 0.0, 1.0))
-		out[i] = clampf(tanh((saw1 * 0.55 + saw2 * 0.35 + lp * 0.45) * 2.1) * env * 0.85, -1.0, 1.0)
-	return out
-
-
 func _gen_sniper_shot(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	# 狙击枪重响：干脆爆裂音爆 + 长回响低频
 	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
@@ -2489,23 +1508,3 @@ func _gen_defuse_ok(_rng: RandomNumberGenerator) -> PackedFloat32Array:
 	return out
 
 
-func _gen_ram_crash(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	# 破门锤撞墙巨响：沉重低频锤击 + 金属回震
-	var sr: float = float(Tuning.SFX_SAMPLE_RATE)
-	var dur: float = 0.38
-	var n: int = int(sr * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var phase: float = 0.0
-	var ring_p: float = 0.0
-	var lp: float = 0.0
-	for i: int in range(n):
-		var t: float = float(i) / sr
-		var noise: float = rng.randf_range(-NZ, NZ)
-		lp += 0.09743 * (noise - lp)
-		phase += TAU * lerpf(150.0, 46.0, clampf(t / 0.18, 0.0, 1.0)) / sr
-		ring_p += TAU * 340.0 / sr
-		var thud: float = (sin(phase) * 0.9 + lp * 0.75) * exp(-t * 11.0)
-		var clang: float = sin(ring_p) * exp(-t * 16.0) * 0.35
-		out[i] = clampf(tanh((thud + clang) * 1.8) * 0.90, -1.0, 1.0)
-	return out

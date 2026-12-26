@@ -12,7 +12,6 @@ var _hot: float = 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	SFX.set_fresh(true)
 	Music.process_mode = Node.PROCESS_MODE_DISABLED
 	for p: Node in Music.get_children():
 		if p is AudioStreamPlayer:

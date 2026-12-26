@@ -26,7 +26,7 @@ const SAVED: Array = [
 ]
 const CURSOR := true # 名字还没定，占位字后面跟一个闪烁的输入光标；定了改成 false
 const DIVE_SEC := 0.55 # 按下开始后往光里扎的时间
-const ROWS: Array = [["master", "总音量"], ["music", "音乐"], ["sfx", "音效"], ["full", "全屏"], ["keys", "按键"], ["fresh", "音效版本"]]
+const ROWS: Array = [["master", "总音量"], ["music", "音乐"], ["sfx", "音效"], ["full", "全屏"], ["keys", "按键"]]
 
 static var stay: bool = false # 从游戏里点「回到封面」时置真，不放行
 
@@ -323,7 +323,7 @@ func _open_panel(p: Control) -> void:
 
 
 func _set_rect() -> Rect2:
-	return Rect2(_ui.size.x * 0.5 - 250.0, _ui.size.y * 0.5 - 245.0, 500.0, 490.0)
+	return Rect2(_ui.size.x * 0.5 - 250.0, _ui.size.y * 0.5 - 215.0, 500.0, 430.0)
 
 
 func _row_rect(i: int) -> Rect2:
@@ -336,12 +336,16 @@ func _bar_rect(i: int) -> Rect2:
 	return Rect2(r.position.x + 130.0, r.position.y + 15.0, 210.0, 16.0)
 
 
+## 「开」「关」两个按钮，都在第 3 行
+func _switch_rect(j: int) -> Rect2:
+	return Rect2(_row_rect(3).position + Vector2(130.0 + j * 92.0, 5.0), Vector2(80.0, 36.0))
+
+
 func _value(i: int) -> float:
 	match i:
 		0: return GameSettings.master_volume
 		1: return GameSettings.music_volume
 		2: return GameSettings.sfx_volume
-		5: return 1.0 if GameSettings.fresh_sfx else 0.0
 	return 1.0 if (GameSettings.sharp if GameSettings.phone else GameSettings.fullscreen) else 0.0
 
 
@@ -356,7 +360,6 @@ func _set_value(i: int, v: float, done: bool) -> void:
 				GameSettings.set_sharp(v > 0.5)
 			else:
 				GameSettings.set_fullscreen(v > 0.5)
-		5: GameSettings.set_fresh_sfx(v > 0.5, get_tree())
 	if done and i != 1:
 		SFX.play("item_select", -4.0)
 
@@ -390,9 +393,9 @@ func _paint_settings(vp: Vector2) -> void:
 		else:
 			for j: int in range(2):
 				var on: bool = (v > 0.5) == (j == 0)
-				var br := Rect2(row.position + Vector2(130.0 + j * 92.0, 5.0), Vector2(80.0, 36.0))
+				var br := _switch_rect(j)
 				P5Theme.draw_box(_ui, br, P5Theme.CREAM if on else Color(0.2, 0.17, 0.18), 8.0, P5Theme.BLACK, 3.0, Color(0, 0, 0, 0))
-				_ui.draw_string(f, br.position + Vector2(0.0, 26.0), ["开", "关", "新版", "原版"][j + (2 if i == 5 else 0)], HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 22, P5Theme.INK if on else Color(0.62, 0.58, 0.56))
+				_ui.draw_string(f, br.position + Vector2(0.0, 26.0), ["开", "关"][j], HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 22, P5Theme.INK if on else Color(0.62, 0.58, 0.56))
 	_ui.draw_string(f, r.position + Vector2(0.0, r.size.y - 22.0), "点外面关闭" if Keys.touch else "点外面或按 Esc 关闭", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 17, Color(0.72, 0.67, 0.63))
 	_ui.draw_set_transform(Vector2.ZERO)
 
@@ -442,9 +445,10 @@ func _settings_mouse(e: InputEvent) -> void:
 				_drag = -1
 				_open_panel(TouchEditor.new() if Keys.touch else KeysPanel.new()) # 手机没有键可换，改成摆按键
 			elif i == 3:
-				_set_value(3, 1.0 - _value(3), true)
-			elif i == 5:
-				_set_value(5, 0.0 if GameSettings.fresh_sfx else 1.0, true)
+				var on: Rect2 = _switch_rect(0).grow(5.0)
+				var off: Rect2 = _switch_rect(1).grow(5.0)
+				# 点「开」就是开、点「关」就是关；点在字上才来回切。以前点哪都是切，点亮着的「开」反而关了
+				_set_value(3, 1.0 if on.has_point(e.position) else (0.0 if off.has_point(e.position) else 1.0 - _value(3)), true)
 			elif _bar_rect(i).grow(16.0).has_point(e.position):
 				_drag = i
 				_set_value(i, (e.position.x - _bar_rect(i).position.x) / _bar_rect(i).size.x, false)

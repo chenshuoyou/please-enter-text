@@ -16,7 +16,6 @@ static var sfx_volume: float = 1.0
 static var fullscreen: bool = false
 static var phone: bool = OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--phone") # 手机画质档：三维画面缩小了画，界面照样清楚
 static var sharp: bool = false # 手机上的「画面清晰」开关，默认流畅优先
-static var fresh_sfx: bool = true # 音效用原版还是新版
 
 
 static func ensure_loaded_and_applied(tree: SceneTree = null) -> void:
@@ -34,7 +33,6 @@ static func load_settings(path_override: String = "") -> bool:
 		music_volume = 1.0
 		sfx_volume = 1.0
 		fullscreen = false
-		fresh_sfx = true
 		Keys.reset()
 		TouchLayout.reset()
 		loaded = true
@@ -43,7 +41,6 @@ static func load_settings(path_override: String = "") -> bool:
 	music_volume = clampf(float(cfg.get_value("audio", "music_volume", 1.0)), 0.0, 1.0)
 	sfx_volume = clampf(float(cfg.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
 	fullscreen = bool(cfg.get_value("video", "fullscreen", false))
-	fresh_sfx = bool(cfg.get_value("audio", "sfx_new", true))
 	sharp = bool(cfg.get_value("video", "sharp", false))
 	Keys.fetch(cfg)
 	TouchLayout.fetch(cfg)
@@ -60,7 +57,6 @@ static func save_settings(path_override: String = "") -> bool:
 	cfg.set_value("video", "fullscreen", fullscreen)
 	if phone:
 		cfg.set_value("video", "sharp", sharp)
-	cfg.set_value("audio", "sfx_new", fresh_sfx) # 旧键 fresh_sfx 是默认关时自动存的，不认了
 	Keys.store(cfg)
 	TouchLayout.store(cfg)
 	return cfg.save(path) == OK
@@ -98,15 +94,6 @@ static func set_sharp(enabled: bool) -> void:
 	sharp = enabled
 	apply_video()
 	save_settings()
-
-
-static func set_fresh_sfx(on: bool, tree: SceneTree = null, persist: bool = true) -> void:
-	fresh_sfx = on
-	var node: Node = tree.root.get_node_or_null("SFX") if tree != null and tree.root != null else null
-	if node != null:
-		node.call("set_fresh", on)
-	if persist:
-		save_settings()
 
 
 static func apply_all(tree: SceneTree = null) -> void:

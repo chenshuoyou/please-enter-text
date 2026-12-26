@@ -55,7 +55,6 @@ var _music_val_lbl: Label = null
 var _sfx_slider: HSlider = null
 var _sfx_val_lbl: Label = null
 var _fullscreen_btn: CheckButton = null
-var _fresh_btn: CheckButton = null
 var _birthday_value_lbl: Label = null
 var _syncing_settings_ui: bool = false
 var _front: Control = null # 盖在菜单上面的按键页或确认框
@@ -600,28 +599,6 @@ func _build_settings_page(font: Font) -> Control:
 	)
 	fs_h.add_child(_fullscreen_btn)
 
-	# 4.2 音效版本：边打边切着听
-	var fr_h := HBoxContainer.new()
-	vb.add_child(fr_h)
-	var fr_lbl := fs_lbl.duplicate() as Label
-	fr_lbl.text = "音效版本"
-	fr_h.add_child(fr_lbl)
-	_fresh_btn = CheckButton.new()
-	_fresh_btn.name = "FreshSfxCheck"
-	_fresh_btn.process_mode = Node.PROCESS_MODE_ALWAYS
-	_fresh_btn.focus_mode = Control.FOCUS_NONE
-	_fresh_btn.text = "原版"
-	_fresh_btn.add_theme_font_override(&"font", font)
-	_fresh_btn.add_theme_font_size_override(&"font_size", 17)
-	_fresh_btn.toggled.connect(func(pressed: bool) -> void:
-		_fresh_btn.text = "新版" if pressed else "原版"
-		if _syncing_settings_ui:
-			return
-		GameSettings.set_fresh_sfx(pressed, get_tree())
-		SFX.play("sledge_slam", -3.0)
-	)
-	fr_h.add_child(_fresh_btn)
-
 	# 4.5 按键页入口
 	var key_h := HBoxContainer.new()
 	key_h.add_theme_constant_override(&"separation", 12)
@@ -935,9 +912,6 @@ func refresh_settings_page() -> void:
 		var fs_on: bool = GameSettings.sharp if GameSettings.phone else GameSettings.fullscreen
 		_fullscreen_btn.button_pressed = fs_on
 		_fullscreen_btn.text = "开启" if fs_on else "关闭"
-	if _fresh_btn != null:
-		_fresh_btn.button_pressed = GameSettings.fresh_sfx
-		_fresh_btn.text = "新版" if GameSettings.fresh_sfx else "原版"
 	if _birthday_value_lbl != null:
 		if Birthday.birthday.is_empty():
 			_birthday_value_lbl.text = "尚未设置"

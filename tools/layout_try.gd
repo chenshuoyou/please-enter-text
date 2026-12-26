@@ -25,6 +25,14 @@ func _go() -> void:
 	t._pick(t.ITEMS.find_custom(func(m: Dictionary) -> bool: return m["id"] == "set"))
 	t._press()
 	await _wait(0.6)
+	var was: bool = GameSettings.sharp
+	await _tap(t._switch_rect(0).get_center())
+	await _tap(t._switch_rect(0).get_center())
+	_ask("清晰：连点两下「开」还是开", GameSettings.sharp)
+	await _tap(t._switch_rect(1).get_center())
+	await _tap(t._switch_rect(1).get_center())
+	_ask("清晰：连点两下「关」还是关", not GameSettings.sharp)
+	GameSettings.set_sharp(was)
 	_shot("1_设置")
 	await _tap(t._row_rect(4).get_center())
 	var ed := t._panel as TouchEditor
@@ -98,6 +106,7 @@ func _go() -> void:
 		await _wait(0.8)
 	var menu: Node = get_tree().root.find_child("KeysEntryButton", true, false)
 	_ask("暂停菜单里有入口", menu is Button and get_tree().paused)
+	_shot("6_暂停菜单")
 	(menu as Button).pressed.emit()
 	await _wait(0.6)
 	var e2: Node = null
