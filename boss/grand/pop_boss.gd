@@ -4,6 +4,7 @@ extends GrandBoss
 ## 招式：拟声字炮弹 / 尖叫 / 印刷分身 / 网点轰炸 / 九宫格（同一张脸印九遍，站到印错的那张上）；大招：四色套印。
 
 const INKS := [Color("#00b7eb"), Color("#ff2f8e"), Color("#ffe100"), Color("#201626")]
+const PLATES := [[Color("#19b4ea"), Color("#0a5fae")], [Color("#ff4f93"), Color("#c4124f")], [Color("#ffd21a"), Color("#f0641e")], [Color("#9a6bff"), Color("#4a1fb0")]] # 四色套印：底色、网点色
 const WORDS := ["POW!", "BAM!", "ZAP!", "WOW!", "BOOM!"]
 
 
@@ -18,7 +19,7 @@ func _init() -> void:
 	pose_scale = {"throw": 1.0, "scream": 1.0, "rage": 1.01}
 	zone_tint = Color("#ff1f6e")
 	ult_name = "四色套印"
-	ult_sub = "蓝、红、黄、黑，一版一版来"
+	ult_sub = "站到没上色的那一格"
 
 
 func _on_intro() -> void:
@@ -35,6 +36,16 @@ func _choose(dist: float) -> String:
 	if dist < 5.0:
 		return _pick({"scream": 1.4, "clones": 0.8, "words": 0.6, "dots": 0.7, "prints": 0.9})
 	return _pick({"words": 1.4, "clones": 1.0, "dots": 1.0, "scream": 0.4, "prints": 1.1})
+
+
+## 这条街地面是奶白的，普通的细线预警看不清：她的招都用实色网点画（九宫格自己有画，不用）
+func _zone(shape: int, pos: Vector3, dir: Vector3, p: Dictionary, sec: float, dmg: int, key: String, on_done: Callable = Callable(), slow: float = 0.0) -> void:
+	if key != "print":
+		var k: int = maxi(INKS.find(p.get("tint", INKS[1])), 0) if p.get("tint", INKS[1]) != Color("#8a5cff") else 3
+		p["tint"] = PLATES[k][0]
+		p["dots"] = PLATES[k][1]
+		p["ink"] = 0.5
+	super(shape, pos, dir, p, sec, dmg, key, on_done, slow)
 
 
 func _attack(id: String) -> void:
@@ -242,15 +253,15 @@ func _ultimate() -> void:
 			safe = (safe + 1 + randi() % 3) % 4
 		last = safe
 		_after(0.7 + 1.45 * r, func() -> void:
-			var col: Color = INKS[r % 4] if r % 4 != 3 else Color("#7a3cff")
-			_say(["蓝版！", "红版！", "黄版！", "黑版！"][r % 4], 1.0, col.lightened(0.3))
+			var col: Color = PLATES[r % 4][0]
+			_say(["蓝版！", "红版！", "黄版！", "紫版！"][r % 4], 1.0, col.lightened(0.3))
 			SFX.play("enemy_windup", 1.0, 1.0 + 0.1 * r)
 			for q: int in range(4):
 				if q == safe:
 					continue
 				var x: float = -HW * 0.5 if q % 2 == 0 else HW * 0.5
 				var from := Vector3(x, 0.0, 0.0 if q < 2 else HD)
-				_zone(Shape.RECT, from, Vector3(0, 0, -1), {"width": HW - 0.1, "length": HD - 0.05, "tint": col}, 1.25, 18, "print", func(_l: bool) -> void:
+				_zone(Shape.RECT, from, Vector3(0, 0, -1), {"width": HW, "length": HD, "tint": col, "dots": PLATES[r % 4][1]}, 1.25, 18, "print", func(_l: bool) -> void:
 					for k: int in range(5):
 						FX.spawn_sparks(from + Vector3(randf_range(-7, 7), 0.4, -randf_range(1, 12)), Vector3.UP, 10, col)
 					FX.add_trauma(0.2)

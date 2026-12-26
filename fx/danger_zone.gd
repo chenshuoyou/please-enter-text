@@ -51,6 +51,9 @@ func make(shape: int, dims: Dictionary, sec: float, tint: Color) -> void:
 	mat.set_shader_parameter("inner", _dz_inner)
 	mat.set_shader_parameter("half_angle", _dz_half)
 	mat.set_shader_parameter("tint", tint)
+	if dims.has("dots"): # 印刷版：给网点颜色就换成实色大色块
+		mat.set_shader_parameter("ink", float(dims.get("ink", 1.0)))
+		mat.set_shader_parameter("dots", dims["dots"])
 	mat.set_shader_parameter("progress", 0.0)
 	mat.set_shader_parameter("focus", 0.35)
 	_dz_focus = 0.35

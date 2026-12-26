@@ -439,6 +439,7 @@ func _fade_zone(z: Dictionary) -> void:
 		return
 	node.remove_from_group(DangerZone.GROUP)
 	mat.set_shader_parameter("tint", Color(1.0, 0.86, 0.66))
+	mat.set_shader_parameter("dots", Color(1.0, 0.86, 0.66))
 	var tw: Tween = node.create_tween()
 	tw.tween_method(func(k: float) -> void: mat.set_shader_parameter("fade", k), 1.0, 0.0, 0.16)
 	tw.tween_callback(node.queue_free)

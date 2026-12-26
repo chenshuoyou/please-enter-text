@@ -13,6 +13,8 @@ uniform float progress = 0.0;
 uniform float fade = 1.0;
 uniform float focus = 1.0; // 1 = 马上要落、又在你身边；越小越淡，只剩一圈线
 uniform vec3 tint : source_color = vec3(0.9, 0.05, 0.1);
+uniform float ink = 0.0; // 大于 0 = 印刷版（1 = 半个场子的大色块，永远最清楚；0.5 = 小块，照样分主次）：一出来就是实色大色块加黑框，网点越印越大，连成一片就落下来。给半个场子那么大、地面又很亮的招用
+uniform vec3 dots : source_color = vec3(0.1, 0.0, 0.1);
 
 void fragment() {
 	vec2 p = (UV - 0.5) * plane_size;
@@ -49,4 +51,14 @@ void fragment() {
 	col = mix(col, vec3(0.05, 0.03, 0.04), shade);
 	ALBEDO = col;
 	ALPHA = max(a * inside, shade * 0.42 * focus) * fade;
+	if (ink > 0.01) {
+		bool big = ink > 0.9;
+		vec2 g = vec2(p.x + p.y, p.x - p.y) * 0.62; // 斜 45 度排的网点
+		float far = length(fract(g) - 0.5);
+		float dot_k = 1.0 - smoothstep(-0.03, 0.03, far - mix(0.16, 0.74, progress * progress));
+		float fw = big ? 0.34 : 0.14;
+		float frame = smoothstep(-fw - 0.03, -fw, d);
+		ALBEDO = mix(mix(tint, dots, dot_k), vec3(0.03, 0.02, 0.04), frame);
+		ALPHA = mix(0.86 + 0.08 * dot_k, 1.0, frame) * inside * fade * (big ? 1.0 : mix(0.4, 0.92, focus));
+	}
 }
